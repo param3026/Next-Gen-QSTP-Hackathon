@@ -39,7 +39,7 @@ export function CommandCenter() {
 
       {/* ── Stats row ───────────────────────────────────── */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8, padding: '8px 16px', flexShrink: 0 }}>
-        <StatCard label="Active Trucks" value={trucks.length} />
+        <StatCard label="Fleet Active" value={trucks.filter(t => t.vehicleType !== 'vessel').length + ' trucks · ' + trucks.filter(t => t.vehicleType === 'vessel').length + ' vessels'} />
         <StatCard label="At Risk" value={atRisk} highlight={atRisk > 0} />
         <StatCard label="Food Saved" value={foodLoss ? Math.round(foodLoss.savedKg) : '—'} unit="kg" />
         <StatCard label="Loss Prevented" value={foodLoss ? `QAR ${Math.round(foodLoss.estimatedFinancialLossPrevented).toLocaleString()}` : '—'} />
@@ -69,7 +69,7 @@ export function CommandCenter() {
               Live Map
             </span>
             <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)' }}>
-              {trucks.length} trucks · {openIncidents.length} incidents
+              {trucks.filter(t => t.vehicleType !== 'vessel').length} trucks · {trucks.filter(t => t.vehicleType === 'vessel').length} vessels · {openIncidents.length} incidents
             </span>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
@@ -115,7 +115,7 @@ export function CommandCenter() {
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: '4px 8px' }}>
               {trucks.map((truck) => {
-                const tempPct = Math.min(100, Math.max(0, (truck.temperatureC / 12) * 100))
+                const tempPct = truck.temperatureC != null ? Math.min(100, Math.max(0, (truck.temperatureC / 12) * 100)) : 0
                 const riskCol =
                   truck.riskLevel === 'CRITICAL' ? 'var(--color-risk-critical)' :
                   truck.riskLevel === 'HIGH'     ? 'var(--color-risk-high)' :
@@ -132,14 +132,14 @@ export function CommandCenter() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-elevated)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                      {truck.id}
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: truck.vehicleType === 'vessel' ? 'var(--color-primary)' : 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: 2 }}>
+                      {truck.vehicleType === 'vessel' ? '🚢' : '🚛'} {truck.id}
                     </span>
                     <div style={{ height: 6, background: 'var(--color-elevated)', borderRadius: 3, overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: `${tempPct}%`, background: riskCol, borderRadius: 3, transition: 'width 0.7s ease' }} />
                     </div>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textAlign: 'right', color: 'var(--color-text-primary)' }}>
-                      {truck.temperatureC.toFixed(1)}°C
+                      {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C
                     </span>
                     <span style={{ fontSize: 10, textAlign: 'right', fontWeight: 600, letterSpacing: '0.06em', color: riskCol }}>
                       {truck.riskLevel}

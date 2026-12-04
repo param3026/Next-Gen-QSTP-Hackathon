@@ -1,18 +1,23 @@
-"""Laya — local, non-autoregressive System 1 decision engine (optional).
+"""OpenDecider — local, non-autoregressive System 1 decision engine (optional).
 
-Laya (Convai Innovations, Apache-2.0) answers *typed questions* about a state in
-a single forward pass and **never generates text**, so it cannot hallucinate a
-number. It runs as a separate service (``laya-serve``) over the Jev-compatible
+OpenDecider (Apache-2.0) answers *typed questions* about a state in a single
+forward pass and **never generates text**, so it cannot hallucinate a number.
+It runs as a separate service over the Jev-compatible
 ``POST /v1/systemone`` wire protocol::
 
     {"state": {...}, "questions": {...}}  ->  {"answers": {...}, "usage": {...}}
 
+Repo: https://github.com/manjunathshiva/opendecider
+Stage 1 model: manjunathshiva/opendecider-nano  (0.8 GB, CPU)
+Stage 2 model: manjunathshiva/opendecider-small (4B, RTX 5060)
+
 Design rules:
 
-* Laya **corroborates** the deterministic decision engine — it never overrides
-  it. The engine result is the authority; Laya adds a typed System-1 read,
-  a calibrated-intention confidence, urgency and a human-review signal.
-* Laya is entirely optional. If the service is down, slow, or returns an
+* OpenDecider **corroborates** the deterministic decision engine — it never
+  overrides it. The engine result is the authority; OpenDecider adds a typed
+  System-1 read, a calibrated-intention confidence, urgency and a human-review
+  signal.
+* OpenDecider is entirely optional. If the service is down, slow, or returns an
   unexpected shape, :func:`evaluate` returns ``None`` and the pipeline is
   unaffected.
 
@@ -28,7 +33,7 @@ import httpx
 
 from ..config import settings
 
-log = logging.getLogger("coldchain.intelligence.laya")
+log = logging.getLogger("coldchain.intelligence.opendecider")
 
 # --------------------------------------------------------------------- schema
 # Labels are semantic words (never boolean words like "true"/"false"): the
@@ -535,3 +540,115 @@ def explain_policy(state: dict, client: "LayaClient | None" = None) -> dict | No
     )
     return {"source": "laya", "routing": routing, "grounding": grounding,
             "latencyMs": raw.get("latencyMs")}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Shock-to-Shelf: OpenDecider/Laya typed questions for supply disruptions
+#
+# Compatible with the OpenDecider wire protocol (POST /v1/systemone).
+# When running opendecider serve --port 8100, existing LayaClient connects
+# automatically — no code change required (same /v1/systemone endpoint).
+# ─────────────────────────────────────────────────────────────────────────────
+
+SHOCK_TRIAGE_QUESTIONS: dict[str, dict] = {
+    "shock_action": {
+        "type": "choice",
+        "instructions": "What is the best immediate response to this GCC food supply disruption?",
+        "criteria": {
+            "CONTINUE": "shipment can safely proceed on its current route within remaining shelf life",
+            "REROUTE": "divert via an alternative refrigerated corridor to a different cold store",
+            "PRIORITY_DELIVERY": "expedite directly to retail — remaining shelf life permits direct sale",
+            "RELEASE_RESERVE": "draw from the Umm Salal strategic cold reserve (RES-USL)",
+            "LOCAL_RAMP_UP": "ramp up Al Khor local dairy or poultry production (FRM-BLD) to cover the gap",
+            "DISPOSE": "shelf life is already unsafe — write off the batch with QA physical sign-off",
+        },
+    },
+    "shock_urgency": {
+        "type": "score",
+        "instructions": "How urgent is this supply disruption for Qatar food security?",
+        "criteria": ["watch", "soon", "immediate"],
+    },
+    "needs_human_review": {
+        "type": "noul",
+        "instructions": "Must a human operator review and approve before the system acts?",
+        "criteria": {
+            "false": "no, the evidence is clear and the system can proceed autonomously",
+            "true": "yes, the situation is high-impact, ambiguous, or involves irreversible action",
+        },
+    },
+    "qa_signoff_required": {
+        "type": "noul",
+        "instructions": "Does executing this response require a physical QA inspection sign-off?",
+        "criteria": {
+            "false": "no QA physical inspection needed before execution",
+            "true": "physical QA inspection of the batch is required before this action is executed",
+        },
+    },
+}
+
+
+def _build_shock_state(event: dict, options: list[dict]) -> str:
+    """Build a natural-language state description for SHOCK_TRIAGE_QUESTIONS."""
+    title = event.get("title") or "unknown disruption"
+    sev = event.get("severity_0_100") or 0
+    conf = event.get("confidence_0_1") or 0
+    p50 = event.get("p50_delay_hours") or 0
+    p90 = event.get("p90_delay_hours") or 0
+    node = event.get("affected_node_id") or "unknown node"
+    top = next((o for o in options if o.get("feasible") and o.get("action_verb") != "DISPOSE"), None)
+
+    parts = [
+        f"A supply disruption has been detected: {title}.",
+        f"It affects node {node} with severity {sev}/100 and confidence {conf:.0%}.",
+        f"Estimated delay: P50={p50}h, P90={p90}h.",
+    ]
+    if top:
+        parts.append(
+            f"The top-ranked response option is {top['action_verb']} "
+            f"(food saved: {top.get('food_saved_kg', 0)} kg, "
+            f"cost: {top.get('cost_qar', 0)} QAR, "
+            f"QA sign-off required: {top.get('qa_signoff_required', False)})."
+        )
+    return " ".join(parts)
+
+
+def evaluate_shock(
+    event: dict,
+    options: list[dict],
+    client: "LayaClient | None" = None,
+) -> dict | None:
+    """Run OpenDecider/Laya SHOCK_TRIAGE_QUESTIONS on the disruption state.
+
+    Returns None when OpenDecider/Laya is off or unavailable — the resilience
+    router degrades gracefully and uses the deterministic option ranking only.
+    """
+    if not settings.laya_enabled:
+        return None
+    client = client if client is not None else get_client()
+    if client is None or not client.available:
+        return None
+
+    state_text = _build_shock_state(event, options)
+    raw = _ask(SHOCK_TRIAGE_QUESTIONS, {"text": state_text}, client)
+    if not raw or not raw.get("answers"):
+        return None
+
+    a = raw["answers"]
+    action, action_conf = _choice(a, "shock_action")
+    urgency = _score(a, "shock_urgency")
+    review_p = _noul(a, "needs_human_review")
+    qa_p = _noul(a, "qa_signoff_required")
+
+    return {
+        "source": "opendecider",
+        "recommendedAction": action,
+        "actionConfidence": action_conf,
+        "urgency": urgency,
+        "needsHumanReview": bool(review_p is not None and review_p >= 0.5),
+        "needsHumanReviewProbability": review_p,
+        "qaSignoffRequired": bool(qa_p is not None and qa_p >= 0.5),
+        "qaSignoffProbability": qa_p,
+        "latencyMs": raw.get("latencyMs"),
+        "calibrated": False,
+        "provenance": "AI-EXPLAINED",
+    }

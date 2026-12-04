@@ -41,7 +41,7 @@ export function Fleet() {
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {/* Header */}
       <PageHeader
-        title="Fleet Overview"
+        title="Fleet & Vessels"
         meta={
           <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)' }}>
             {visible.length} trucks
@@ -103,17 +103,22 @@ export function Fleet() {
             onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-elevated)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
           >
-            {/* Truck ID */}
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)' }}>
+            {/* ID + vessel badge */}
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: 4 }}>
               {truck.id}
+              {truck.vehicleType === 'vessel' && (
+                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', background: '#EBF2FF', color: '#0B5FFF', border: '1px solid #0B5FFF44', borderRadius: 3, padding: '1px 4px' }}>
+                  VESSEL
+                </span>
+              )}
             </span>
             {/* Name */}
             <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {truck.name}
+              {truck.vehicleType === 'vessel' ? '🚢 ' : '🚛 '}{truck.name}
             </span>
             {/* Temp */}
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: RISK_COL[truck.riskLevel], fontWeight: 600 }}>
-              {truck.temperatureC.toFixed(1)}°C
+              {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C
             </span>
             {/* Humidity */}
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>

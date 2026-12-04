@@ -25,7 +25,7 @@ export function PageHeader({
         {/* Brand prefix on every page, so the product name reads the same
             everywhere (docs/brand/README.md). */}
         <h1 className="m-0 truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-text-primary">
-          <span className="text-text-secondary">Thermal Trace</span>
+          <span className="text-text-secondary">GCC Food Resilience</span>
           <span className="px-2 text-text-secondary" aria-hidden="true">/</span>
           {title}
         </h1>

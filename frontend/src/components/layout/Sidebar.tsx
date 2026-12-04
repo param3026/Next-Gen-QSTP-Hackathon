@@ -9,6 +9,7 @@ import { BrandMark } from './BrandMark'
 const links = [
   { to: '/', label: 'OPS', icon: '◈', title: 'Command Center' },
   { to: '/fleet', label: 'FLEET', icon: '⬡', title: 'Fleet' },
+  { to: '/disruptions', label: 'SHOCK', icon: '⚡', title: 'Supply Shock Response' },
   { to: '/incidents', label: 'ALERT', icon: '◉', title: 'Incidents' },
   { to: '/simulation', label: 'SIM', icon: '▶', title: 'Simulation' },
   { to: '/model', label: 'MODEL', icon: '◫', title: 'Mathematical Model' },
@@ -25,8 +26,8 @@ export function Sidebar() {
     <aside className="w-14 bg-base border-r border-border flex flex-col items-center py-4 gap-1 shrink-0 overflow-y-auto">
       <NavLink
         to="/"
-        title="Thermal Trace · Command Center"
-        aria-label="Thermal Trace home"
+        title="GCC Food Resilience · Command Center"
+        aria-label="GCC Food Resilience home"
         className="mb-4 rounded-md outline-none focus-visible:shadow-focus-halo"
       >
         <BrandMark size={32} />

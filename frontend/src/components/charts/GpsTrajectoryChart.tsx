@@ -25,11 +25,13 @@ function TruckDot(props: ScatterPointItem & { idx?: number; payload?: ChartPoint
 }
 
 export function GpsTrajectoryChart({ data, fill }: { data: TelemetryPoint[]; fill?: boolean }) {
-  const chartData: ChartPoint[] = data.map((p, i) => ({
-    lon: parseFloat(p.longitude.toFixed(4)),
-    lat: parseFloat(p.latitude.toFixed(4)),
-    idx: i,
-  }))
+  const chartData: ChartPoint[] = data
+    .filter((p) => p.latitude != null && p.longitude != null)
+    .map((p, i) => ({
+      lon: parseFloat(p.longitude!.toFixed(4)),
+      lat: parseFloat(p.latitude!.toFixed(4)),
+      idx: i,
+    }))
 
   return (
     <ResponsiveContainer width="100%" height={fill ? '100%' : 180}>

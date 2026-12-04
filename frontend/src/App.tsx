@@ -1,11 +1,29 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null }
+  static getDerivedStateFromError(e: Error) { return { error: e } }
+  render() {
+    if (this.state.error) {
+      const e = this.state.error as Error
+      return (
+        <div style={{ padding: 32, fontFamily: 'monospace', background: '#FEE2E2', minHeight: '100vh' }}>
+          <h2 style={{ color: '#DC2626', marginBottom: 8 }}>Runtime Error — please screenshot this</h2>
+          <pre style={{ color: '#7f1d1d', whiteSpace: 'pre-wrap', fontSize: 13 }}>{e.message}\n\n{e.stack}</pre>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 import PageGrid from './components/layout/PageGrid'
 import { PageHeader } from './components/layout/PageHeader'
 import { Sidebar } from './components/layout/Sidebar'
 import './hooks/useTheme' // applies the stored theme before first paint
 import { CommandCenter } from './pages/CommandCenter'
+import { Disruptions } from './pages/Disruptions'
 import { Fleet } from './pages/Fleet'
 import { Incidents } from './pages/Incidents'
 import { TruckDetail } from './pages/TruckDetail'
@@ -65,6 +83,7 @@ function AppShell() {
           <Route path="/fleet"     element={<Fleet />} />
           <Route path="/trucks/:id" element={<TruckDetail />} />
           <Route path="/incidents" element={<Incidents />} />
+          <Route path="/disruptions" element={<Disruptions />} />
 
           {/* Intelligence (Person 2) */}
           <Route path="/simulation"   element={<IntelligencePage title="Simulation"><SimulationScreen /></IntelligencePage>} />
@@ -83,10 +102,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AppShell />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

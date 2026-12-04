@@ -13,7 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CC_", env_file=".env", extra="ignore")
 
-    app_name: str = "Thermal Trace"
+    app_name: str = "GCC Food Resilience Intelligence Platform"
 
     # --- infrastructure ---------------------------------------------------
     mqtt_host: str = "localhost"
@@ -126,6 +126,22 @@ class Settings(BaseSettings):
     # --- simple grounding (lexical retrieval, no vector database) ---------
     grounding_enabled: bool = True
     grounding_top_k: int = 3
+
+    # --- Shock-to-Shelf resilience (supply disruption response) -----------
+    # Additional MQTT topic published by the hardware node (NodeMCU TRK-07).
+    hardware_topic_legacy: str = "coldguard/+/telemetry"
+    # Sensor heartbeat gap above which telemetry is treated as SENSOR_FAULT.
+    sensor_staleness_minutes: float = 15.0
+    # DHT11 sentinel value indicating a read error.
+    sensor_fault_value: float = -127.0
+    # Escalation thresholds: human review is required when two top options are
+    # within REVIEW_MARGIN_QAR of each other, or when the action value exceeds
+    # REVIEW_VALUE_QAR.
+    review_margin_qar: float = 1500.0
+    review_value_qar: float = 15000.0
+    # Minimum Remaining Shelf Life a batch must have to be counted as viable
+    # inventory in the Days-of-Cover calculation.
+    min_retail_rsl_hours: float = 24.0
 
 
 settings = Settings()

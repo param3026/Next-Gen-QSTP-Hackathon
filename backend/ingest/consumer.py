@@ -24,7 +24,7 @@ from ..models import Device, DeviceEvent, Incident, IngestReject, ProductBatch, 
 from ..ws import manager
 from . import incidents as incident_rules
 from .events import normalize_event
-from .normalize import normalize, to_wire
+from .normalize import normalize, normalize_legacy, to_wire
 from .validate import validate
 
 log = logging.getLogger("coldchain.ingest")
@@ -106,6 +106,11 @@ class Pipeline:
         log.info("MQTT connected (%s)", reason_code)
         client.subscribe(settings.telemetry_topic, qos=0)
         client.subscribe(settings.events_topic, qos=0)
+        # Also subscribe to the legacy NodeMCU TRK-07 topic (coldguard/+/telemetry).
+        client.subscribe(settings.hardware_topic_legacy, qos=0)
+        log.info("MQTT subscribed to %s, %s, %s",
+                 settings.telemetry_topic, settings.events_topic,
+                 settings.hardware_topic_legacy)
 
     def _on_message(self, _client, _userdata, msg) -> None:
         try:
@@ -118,7 +123,13 @@ class Pipeline:
         # thread: one bad message (e.g. "database is locked") would silently
         # stop the whole live feed. Drop the message, keep the feed.
         try:
-            if topic.endswith("/telemetry"):
+            if topic.startswith("coldguard/") and topic.endswith("/telemetry"):
+                # Legacy NodeMCU TRK-07: extract truck_id from topic segment.
+                parts = topic.split("/")
+                hw_truck_id = parts[1] if len(parts) >= 3 else None
+                if hw_truck_id:
+                    self.handle_legacy(payload, hw_truck_id)
+            elif topic.endswith("/telemetry"):
                 self.handle(payload)
             elif topic.endswith("/events"):
                 truck_id = topic.split("/")[-2] if topic.count("/") >= 2 else None
@@ -151,6 +162,42 @@ class Pipeline:
         }
         manager.broadcast_threadsafe({"event": "DEVICE_EVENT", **wire})
         return wire
+
+    # ------------------------------------------------------- legacy hardware
+    def handle_legacy(self, raw: dict, truck_id: str) -> None:
+        """Process a coldguard/+/telemetry payload from NodeMCU TRK-07.
+
+        Uses normalize_legacy() to map air_c/hum_pct fields and detect -127
+        sensor faults. If the truck_id is not in the reference table the
+        message is logged and dropped rather than stored.
+        """
+        if truck_id not in self.truck_info:
+            log.debug("unknown hardware truck_id=%s; dropping legacy payload", truck_id)
+            return
+        reading = normalize_legacy(raw, truck_id)
+        if reading.get("sensor_status") == "SENSOR_FAULT":
+            log.warning("SENSOR_FAULT on %s (value=%s); pausing freshness clock",
+                        truck_id, raw.get("air_c"))
+        info = self.truck_info.get(truck_id, {})
+        safe_max = info.get("safe_max_temp_c")
+        # Readings with SENSOR_FAULT still flow through so the UI can display
+        # the fault badge, but are not used for deterioration calculations.
+        derived = processing.tracker.update(
+            reading, safe_max if safe_max is not None else 1e9,
+            info.get("route_distance_km"),
+        )
+        risk = risk_mod.baseline_risk(reading, derived, safe_max)
+        self._store(reading)
+        self.cache.set_truck_state(truck_id, to_wire(reading), derived, risk)
+        manager.broadcast_threadsafe({
+            "event": "TRUCK_STATE_UPDATED",
+            **to_wire(reading),
+            "riskScore": risk["riskScore"],
+            "riskLevel": risk["riskLevel"],
+            "sensorStatus": reading.get("sensor_status", "ok"),
+        })
+        intelligence_engine.clear_snapshots(truck_id)
+        intelligence_engine.mark_dirty(truck_id)
 
     # -------------------------------------------------------------- pipeline
     def handle(self, raw: dict) -> None:

@@ -24,7 +24,7 @@ from ..ws import manager
 from . import anomaly as anomaly_mod
 from . import decision as decision_mod
 from . import features as features_mod
-from . import foodloss, laya as laya_mod, optimization, risk as risk_mod, spoilage
+from . import foodloss, opendecider as laya_mod, optimization, risk as risk_mod, spoilage
 
 log = logging.getLogger("coldchain.intelligence")
 

@@ -25,7 +25,7 @@ from sqlalchemy import select
 from ..config import settings
 from ..context import build_context
 from ..db import session_scope
-from ..intelligence import engine, features as features_mod, forecasting, inventory_opt, knowledge, laya as laya_mod, llm as llm_mod, optimization, spoilage
+from ..intelligence import engine, features as features_mod, forecasting, inventory_opt, knowledge, opendecider as laya_mod, llm as llm_mod, optimization, spoilage
 from ..models import Inventory, Prediction, Product, ProductBatch, Truck
 
 router = APIRouter(prefix="/api", tags=["intelligence"])

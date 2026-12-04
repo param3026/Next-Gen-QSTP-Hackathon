@@ -1,5 +1,9 @@
-export const MAP_CENTER: [number, number] = [25.285, 51.51]
-export const MAP_ZOOM = 11
+export const MAP_CENTER: [number, number] = [25.1, 51.52]
+export const MAP_ZOOM = 10
+
+export const PORTS = [
+  { id: 'hamad_port', name: 'Hamad Port', lat: 24.9700, lon: 51.5600 },
+]
 
 export const WAREHOUSES = [
   { id: 'WH01', name: 'Cold Storage WH01', lat: 25.3180, lon: 51.4280 },

@@ -1,0 +1,8 @@
+corridor_id,origin_node_id,dest_node_id,mode,nominal_hours,p50_shock_hours,p90_shock_hours,distance_km,reefer_plug_risk,provenance
+COR-001,hamad_port,WH01,road_refrigerated,1.5,18,36,32.0,0.08,SYNTHETIC
+COR-002,hamad_port,RES-USL,road_refrigerated,2.0,18,36,38.5,0.08,SYNTHETIC
+COR-003,abu_samra,WH01,road_refrigerated,3.5,12,24,185.0,0.15,SYNTHETIC
+COR-004,RES-USL,ST01,road_refrigerated,0.5,0,2,22.0,0.03,SYNTHETIC
+COR-005,WH01,ST01,road_refrigerated,0.75,0,1,28.0,0.03,SYNTHETIC
+COR-006,WH01,ST02,road_refrigerated,1.0,0,1,35.0,0.03,SYNTHETIC
+COR-007,FRM-BLD,WH01,road_refrigerated,1.25,0,2,55.0,0.05,SYNTHETIC

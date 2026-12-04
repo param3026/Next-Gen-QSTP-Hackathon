@@ -150,7 +150,7 @@ export default function OptimizationScreen() {
         {evaluate.data && (
           <p className="mt-2 text-body-sm text-muted">
             Re-evaluated on demand · objective{' '}
-            <span className="font-mono tabular-nums text-navy">{evaluate.data.objectiveValue.toFixed(2)}</span>
+            <span className="font-mono tabular-nums text-navy">{evaluate.data.objectiveValue != null ? evaluate.data.objectiveValue.toFixed(2) : '—'}</span>
             {evaluate.data.selectedWarehouseId ? ` · selected ${evaluate.data.selectedWarehouseId}` : ''}
           </p>
         )}
@@ -238,7 +238,7 @@ export default function OptimizationScreen() {
           <h2 className="text-headline-sm text-navy">Mathematical Objective</h2>
           <p className="mt-1 font-mono text-body-md text-navy">min transport cost + food-loss cost + delay cost</p>
           <p className="mt-1 text-body-sm text-muted">
-            Objective value: <span className="font-mono tabular-nums text-navy">{optimization.data!.objectiveValue.toFixed(2)}</span>
+            Objective value: <span className="font-mono tabular-nums text-navy">{optimization.data!.objectiveValue != null ? optimization.data!.objectiveValue.toFixed(2) : '—'}</span>
           </p>
 
           <h3 className="mt-4 text-label-ui uppercase text-muted">Constraints</h3>

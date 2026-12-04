@@ -1,0 +1,5 @@
+event_id,title,event_type,region,affected_node_id,severity_0_100,confidence_0_1,p50_delay_hours,p90_delay_hours,ambient_temp_c,status,source_url,provenance
+EVT-001,Hamad Port Container Congestion — Reefer Backlog,port_congestion,Qatar,hamad_port,72,0.81,18,36,38.0,PENDING_REVIEW,https://api.gdeltproject.org/api/v2/doc/doc?query=hamad+port+congestion&mode=artlist&format=json,SYNTHETIC
+EVT-002,Abu Samra Border Crossing Delay — Inspection Queue,border_delay,Qatar/Saudi,abu_samra,55,0.68,12,24,41.0,DETECTED,https://api.reliefweb.int/v1/disasters,SYNTHETIC
+EVT-003,WH01 Cold-Storage Power Outage — Backup Generator Activated,infrastructure_failure,Doha,WH01,88,0.95,6,14,38.5,SIMULATING,https://api.open-meteo.com/v1/forecast?latitude=25.2854&longitude=51.5310,SYNTHETIC
+EVT-004,Extreme Heat Advisory — Doha Corridor Ambient 46°C,extreme_weather,Qatar,hamad_port,40,0.72,0,4,46.0,RESOLVED,https://api.open-meteo.com/v1/forecast?latitude=25.2854&longitude=51.5310,SYNTHETIC

@@ -5,6 +5,7 @@ export type IncidentStatus = 'OPEN' | 'RESOLVED'
 export interface TruckSummary {
   id: string
   name: string
+  vehicleType: 'truck' | 'vessel'
   latitude: number
   longitude: number
   speedKmh: number

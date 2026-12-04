@@ -1,0 +1,3 @@
+producer_id,node_id,product_id,baseline_daily_kg,surge_capacity_daily_kg,ramp_up_hours,unit_cost_qar_kg,provenance
+PRD-001,FRM-BLD,fresh_chicken,4500,7200,48,22.0,SYNTHETIC
+PRD-002,FRM-BLD,fresh_milk,8000,11000,24,7.5,SYNTHETIC

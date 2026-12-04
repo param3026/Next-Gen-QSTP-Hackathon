@@ -1,0 +1,9 @@
+node_id,name,node_type,country,lat,lon,chilled_capacity_kg,available_capacity_kg,min_temp_c,max_temp_c,backup_power_hours,provenance
+hamad_port,Hamad Port Cold Terminal,port,Qatar,24.9733,51.5527,500000,320000,0,4,72,SYNTHETIC
+abu_samra,Abu Samra Land Border — Reefer Staging,border_crossing,Qatar,24.0875,50.8097,80000,45000,0,6,24,SYNTHETIC
+WH01,Al Wakrah Cold Warehouse 1,warehouse,Qatar,25.1706,51.5986,120000,78000,0,4,48,SYNTHETIC
+WH02,Industrial Area Cold Warehouse 2,warehouse,Qatar,25.2500,51.4500,95000,62000,0,4,48,SYNTHETIC
+RES-USL,Umm Salal Strategic Cold Reserve,strategic_reserve,Qatar,25.4178,51.4017,250000,230000,-2,4,96,SYNTHETIC
+FRM-BLD,Al Khor Local Dairy & Poultry Farm,local_producer,Qatar,25.6833,51.4833,15000,15000,2,6,12,SYNTHETIC
+ST01,City Center Distribution Store,retail_store,Qatar,25.2854,51.5310,8000,5500,0,4,8,SYNTHETIC
+ST02,Al Rayyan Hypermarket Cold Zone,retail_store,Qatar,25.2918,51.4231,6000,4000,0,4,8,SYNTHETIC

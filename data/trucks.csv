@@ -1,5 +1,7 @@
-id,name,device_id,route_id,current_batch_id
-T101,Truck T101,TRUCK-T101,R4,CHK-1030
-T102,Truck T102,TRUCK-T102,R1,CHK-1029
-T103,Truck T103,TRUCK-T103,R2,MLK-201
-T104,Truck T104,TRUCK-T104,R3,LET-305
+id,name,device_id,route_id,current_batch_id,vehicle_type
+T101,Truck T101,TRUCK-T101,R4,CHK-1030,truck
+T102,Truck T102,TRUCK-T102,R1,CHK-1029,truck
+T103,Truck T103,TRUCK-T103,R2,MLK-201,truck
+T104,Truck T104,TRUCK-T104,R3,LET-305,truck
+V001,MV Qatar Star,VESSEL-V001,,CHK-V001,vessel
+V002,MV Pearl Princess,VESSEL-V002,,MLK-V001,vessel

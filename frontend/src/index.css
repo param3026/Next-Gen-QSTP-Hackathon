@@ -1,7 +1,171 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 @theme {
+  /* ── Daylight-first surface tokens (GCC Food Resilience Command Center) ── */
+  --color-base: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-elevated: #EEF1F6;
+  --color-primary: #0B5FFF;
+  --color-primary-dim: #0046CC;
+  --color-primary-soft: #EBF2FF;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-risk-low: #0D9488;
+  --color-risk-medium: #D97706;
+  --color-risk-high: #EA580C;
+  --color-risk-critical: #DC2626;
+  --color-border: #D5DCE6;
+  --color-on-accent: #FFFFFF;
+
+  /* ── Fonts: Space Grotesk (headings) · Plus Jakarta Sans (body) · IBM Plex Mono (metrics) ── */
+  --font-display: "Space Grotesk", Inter, sans-serif;
+  --font-sans: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --text-display: 30px;
+  --text-h1: 22px;
+  --text-h2: 17px;
+  --text-h3: 15px;
+  --text-body: 14px;
+  --text-sm: 12px;
+  --text-label: 11px;
+  --text-mono-lg: 20px;
+  --text-mono-md: 13px;
+  --text-mono-sm: 11px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  --animate-slide-in-up: slide-in-up 0.35s ease-out both;
+  --animate-count-up: count-up 0.5s ease-out both;
+  --animate-ring: ring 0.6s ease-in-out;
+  --animate-glow-critical: glow-critical 2s ease-in-out infinite;
+
+  /* ── Provenance tokens (DESIGN.md mandatory palette) ── */
+  --color-provenance-measured-dot: #0D9488;
+  --color-provenance-measured-fg: #0D9488;
+  --color-provenance-calculated-dot: #0B5FFF;
+  --color-provenance-calculated-fg: #0B5FFF;
+  --color-provenance-predicted-dot: #7C3AED;
+  --color-provenance-predicted-fg: #7C3AED;
+  --color-provenance-recommended-dot: #0369A1;
+  --color-provenance-recommended-fg: #0369A1;
+  --color-provenance-finance-dot: #D97706;
+  --color-provenance-finance-fg: #D97706;
+  --color-prov-ai-explained: #4F46E5;
+  --color-prov-synthetic: #64748B;
+
+  /* ── Intelligence-screen type scale ── */
+  --text-headline-xl: 30px;
+  --text-headline-xl--line-height: 1.15;
+  --text-headline-xl--letter-spacing: -0.02em;
+  --text-headline-xl--font-weight: 700;
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 17px;
+  --text-headline-md--line-height: 1.3;
+  --text-headline-md--letter-spacing: 0em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 15px;
+  --text-headline-sm--line-height: 1.35;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 1.55;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 1.45;
+  --text-body-sm--font-weight: 400;
+  --text-telemetry-xl: 20px;
+  --text-telemetry-xl--line-height: 1.1;
+  --text-telemetry-xl--letter-spacing: 0em;
+  --text-telemetry-xl--font-weight: 600;
+  --text-telemetry-md: 13px;
+  --text-telemetry-md--line-height: 1.25;
+  --text-telemetry-md--font-weight: 500;
+  --text-label-code: 11px;
+  --text-label-code--line-height: 1;
+  --text-label-code--letter-spacing: 0.06em;
+  --text-label-code--font-weight: 500;
+  --text-label-ui: 11px;
+  --text-label-ui--line-height: 1.2;
+  --text-label-ui--letter-spacing: 0.06em;
+  --text-label-ui--font-weight: 500;
+
+  --shadow-level1: 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-level2: 0 4px 12px rgba(15, 23, 42, 0.10);
+  --shadow-level3: 0 8px 24px rgba(15, 23, 42, 0.12);
+
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1280px;
+
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+  @keyframes indeterminate {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+}
+
+/* ── Intelligence-screen tokens → Strategic Ops palette ─────────────────── */
+@theme inline {
+  --color-canvas: var(--color-base);
+  --color-card: var(--color-surface);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-strong);
+  --color-line-heavy: var(--color-text-secondary);
+  --color-muted: var(--color-text-secondary);
+  --color-navy: var(--color-text-primary);
+  --color-sky: var(--color-primary);
+  --color-sky-tint: var(--color-elevated);
+
+  --color-status-safe: var(--color-risk-low);
+  --color-status-safe-tint: #CCFBF1;
+  --color-status-safe-border: color-mix(in srgb, var(--color-risk-low) 35%, transparent);
+  --color-status-safe-fg: var(--color-risk-low);
+  --color-status-warning: var(--color-risk-medium);
+  --color-status-warning-tint: #FEF3C7;
+  --color-status-warning-border: color-mix(in srgb, var(--color-risk-medium) 35%, transparent);
+  --color-status-warning-fg: var(--color-risk-medium);
+  --color-status-critical: var(--color-risk-critical);
+  --color-status-critical-tint: #FEE2E2;
+  --color-status-critical-border: color-mix(in srgb, var(--color-risk-critical) 35%, transparent);
+  --color-status-critical-fg: var(--color-risk-critical);
+  --color-status-offline: var(--color-text-secondary);
+  --color-status-offline-tint: var(--color-elevated);
+  --color-status-offline-border: var(--color-border);
+  --color-status-offline-fg: var(--color-text-secondary);
+
+  --color-provenance-measured-fill: #CCFBF1;
+  --color-provenance-measured-border: color-mix(in srgb, var(--color-provenance-measured-dot) 35%, transparent);
+  --color-provenance-calculated-fill: #EBF2FF;
+  --color-provenance-calculated-border: color-mix(in srgb, var(--color-provenance-calculated-dot) 35%, transparent);
+  --color-provenance-predicted-fill: #F3EFFF;
+  --color-provenance-predicted-border: color-mix(in srgb, var(--color-provenance-predicted-dot) 35%, transparent);
+  --color-provenance-recommended-fill: #E0F2FE;
+  --color-provenance-recommended-border: color-mix(in srgb, var(--color-provenance-recommended-dot) 35%, transparent);
+  --color-provenance-finance-fill: #FEF3C7;
+  --color-provenance-finance-border: color-mix(in srgb, var(--color-provenance-finance-dot) 35%, transparent);
+
+  --shadow-focus-halo: 0 0 0 2px var(--color-base), 0 0 0 4px var(--color-primary);
+}
+
+:root {
+  --color-border-strong: #94A3B8;
+  --color-route-1: #0B5FFF;
+  --color-route-2: #7C3AED;
+  --color-route-3: #D97706;
+}
+
+/* ── Dark mode (optional override — toggle still works) ──────────────────── */
+[data-theme="dark"] {
   --color-base: #0c1825;
   --color-surface: #162338;
   --color-elevated: #1e3048;
@@ -14,35 +178,12 @@
   --color-risk-high: #fb923c;
   --color-risk-critical: #f87171;
   --color-border: #2d4160;
-  /* Ink for text/glyphs sitting on a filled accent (cyan button, risk fill). */
   --color-on-accent: #0c1825;
+  --color-border-strong: #3d5476;
+  --color-route-1: #3987e5;
+  --color-route-2: #d55181;
+  --color-route-3: #c98500;
 
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-
-  --text-display: 32px;
-  --text-h1: 24px;
-  --text-h2: 18px;
-  --text-h3: 15px;
-  --text-body: 14px;
-  --text-sm: 12px;
-  --text-label: 11px;
-  --text-mono-lg: 20px;
-  --text-mono-md: 14px;
-  --text-mono-sm: 12px;
-
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-
-  --animate-slide-in-up: slide-in-up 0.35s ease-out both;
-  --animate-count-up: count-up 0.5s ease-out both;
-  --animate-ring: ring 0.6s ease-in-out;
-  --animate-glow-critical: glow-critical 2s ease-in-out infinite;
-
-  /* Provenance marks (DESIGN.md has no provenance palette; hues are the
-     dataviz skill's validated categorical slots, stepped for the dark
-     surface). Light-mode steps are below in [data-theme="light"]. */
   --color-provenance-measured-dot: #3987e5;
   --color-provenance-measured-fg: #8fb8f2;
   --color-provenance-calculated-dot: #d55181;
@@ -54,154 +195,14 @@
   --color-provenance-finance-dot: #c98500;
   --color-provenance-finance-fg: #e8b85a;
 
-  /* Intelligence-screen type scale, mapped onto the DESIGN.md scale:
-     headline-xl→display, -lg→h1, -md→h2, -sm→h3, telemetry-xl→stat-value. */
-  --text-headline-xl: 32px;
-  --text-headline-xl--line-height: 1.1;
-  --text-headline-xl--letter-spacing: -0.02em;
-  --text-headline-xl--font-weight: 700;
-  --text-headline-lg: 24px;
-  --text-headline-lg--line-height: 1.2;
-  --text-headline-lg--letter-spacing: -0.01em;
-  --text-headline-lg--font-weight: 600;
-  --text-headline-md: 18px;
-  --text-headline-md--line-height: 1.25;
-  --text-headline-md--letter-spacing: -0.01em;
-  --text-headline-md--font-weight: 600;
-  --text-headline-sm: 15px;
-  --text-headline-sm--line-height: 1.3;
-  --text-headline-sm--font-weight: 600;
-  --text-body-lg: 15px;
-  --text-body-lg--line-height: 1.5;
-  --text-body-lg--font-weight: 400;
-  --text-body-md: 14px;
-  --text-body-md--line-height: 1.5;
-  --text-body-md--font-weight: 400;
-  --text-body-sm: 12px;
-  --text-body-sm--line-height: 1.4;
-  --text-body-sm--font-weight: 400;
-  --text-telemetry-xl: 24px;
-  --text-telemetry-xl--line-height: 1.1;
-  --text-telemetry-xl--letter-spacing: -0.01em;
-  --text-telemetry-xl--font-weight: 600;
-  --text-telemetry-md: 14px;
-  --text-telemetry-md--line-height: 1.25;
-  --text-telemetry-md--font-weight: 500;
-  --text-label-code: 11px;
-  --text-label-code--line-height: 1;
-  --text-label-code--letter-spacing: 0.06em;
-  --text-label-code--font-weight: 500;
-  --text-label-ui: 11px;
-  --text-label-ui--line-height: 1.2;
-  --text-label-ui--letter-spacing: 0.06em;
-  --text-label-ui--font-weight: 500;
-
-  /* DESIGN.md → Elevation & Depth: tonal stepping only, no drop shadows. */
-  --shadow-level1: none;
-  --shadow-level2: none;
-  --shadow-level3: none;
-
-  --breakpoint-tablet: 768px;
-  --breakpoint-desktop: 1280px;
-
-  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
-  @keyframes indeterminate {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(300%); }
-  }
-}
-
-/* ── Intelligence-screen tokens → Strategic Ops palette ─────────
-   The Person 2 screens were built on a separate light design system. Their
-   token names are kept (so screens need no rewrite) but every one now
-   resolves to a DESIGN.md colour, so they follow the dark/light theme with
-   the rest of the app. `inline` makes utilities reference the target
-   variable directly, so the [data-theme] overrides apply. */
-@theme inline {
-  --color-canvas: var(--color-base);
-  --color-card: var(--color-surface);
-  --color-line: var(--color-border);
-  --color-line-strong: var(--color-border-strong);
-  --color-line-heavy: var(--color-text-secondary);
-  --color-muted: var(--color-text-secondary);
-  --color-navy: var(--color-text-primary);
-  --color-sky: var(--color-primary);
-  --color-sky-tint: var(--color-elevated);
-
-  /* Status tiers: DESIGN.md badges are an elevated tonal fill with coloured
-     text, never a coloured background. */
-  --color-status-safe: var(--color-risk-low);
-  --color-status-safe-tint: var(--color-elevated);
-  --color-status-safe-border: color-mix(in srgb, var(--color-risk-low) 45%, transparent);
-  --color-status-safe-fg: var(--color-risk-low);
-  --color-status-warning: var(--color-risk-medium);
-  --color-status-warning-tint: var(--color-elevated);
-  --color-status-warning-border: color-mix(in srgb, var(--color-risk-medium) 45%, transparent);
-  --color-status-warning-fg: var(--color-risk-medium);
-  --color-status-critical: var(--color-risk-critical);
-  --color-status-critical-tint: var(--color-elevated);
-  --color-status-critical-border: color-mix(in srgb, var(--color-risk-critical) 45%, transparent);
-  --color-status-critical-fg: var(--color-risk-critical);
-  --color-status-offline: var(--color-text-secondary);
-  --color-status-offline-tint: var(--color-elevated);
-  --color-status-offline-border: var(--color-border);
-  --color-status-offline-fg: var(--color-text-secondary);
-
-  --color-provenance-measured-fill: var(--color-elevated);
-  --color-provenance-measured-border: color-mix(in srgb, var(--color-provenance-measured-dot) 45%, transparent);
-  --color-provenance-calculated-fill: var(--color-elevated);
-  --color-provenance-calculated-border: color-mix(in srgb, var(--color-provenance-calculated-dot) 45%, transparent);
-  --color-provenance-predicted-fill: var(--color-elevated);
-  --color-provenance-predicted-border: color-mix(in srgb, var(--color-provenance-predicted-dot) 45%, transparent);
-  --color-provenance-recommended-fill: var(--color-elevated);
-  --color-provenance-recommended-border: color-mix(in srgb, var(--color-provenance-recommended-dot) 45%, transparent);
-  --color-provenance-finance-fill: var(--color-elevated);
-  --color-provenance-finance-border: color-mix(in srgb, var(--color-provenance-finance-dot) 45%, transparent);
-
-  --shadow-focus-halo: 0 0 0 2px var(--color-base), 0 0 0 4px var(--color-primary);
-}
-
-:root {
-  /* One step above the structural border, for inputs and hovered panels. */
-  --color-border-strong: #3d5476;
-  /* Route lines on the fleet map: three categorical hues, none shared with the
-     risk colours on the truck markers (validated all-pairs, both themes). */
-  --color-route-1: #3987e5;
-  --color-route-2: #d55181;
-  --color-route-3: #c98500;
-}
-
-/* ── Light mode overrides ──────────────────────────────────── */
-[data-theme="light"] {
-  --color-border-strong: #9fb1c8;
-  --color-route-1: #2a78d6;
-  --color-route-2: #c2336f;
-  --color-route-3: #b87800;
-  --color-provenance-measured-dot: #2a78d6;
-  --color-provenance-measured-fg: #1d5aa6;
-  --color-provenance-calculated-dot: #c2336f;
-  --color-provenance-calculated-fg: #9d1b55;
-  --color-provenance-predicted-dot: #4a3aa7;
-  --color-provenance-predicted-fg: #3b2d8a;
-  --color-provenance-recommended-dot: #008300;
-  --color-provenance-recommended-fg: #0a6a1f;
-  --color-provenance-finance-dot: #b87800;
-  --color-provenance-finance-fg: #8a5300;
-  /* Light steps of the same hues, each chosen to hold WCAG AA (≥4.5:1) as
-     text on base, surface AND elevated — the dark values already do. */
-  --color-base: #eef2f7;
-  --color-surface: #ffffff;
-  --color-elevated: #e3e9f2;
-  --color-primary: #007388;
-  --color-primary-dim: #005e70;
-  --color-text-primary: #0d1b2a;
-  --color-text-secondary: #3d5a80;
-  --color-border: #c3cfdd;
-  --color-risk-low: #007064;
-  --color-risk-medium: #8f5f00;
-  --color-risk-high: #a8460a;
-  --color-risk-critical: #b91c1c;
-  --color-on-accent: #ffffff;
+  --color-status-safe-tint: #1e3048;
+  --color-status-warning-tint: #1e3048;
+  --color-status-critical-tint: #1e3048;
+  --color-provenance-measured-fill: #1e3048;
+  --color-provenance-calculated-fill: #1e3048;
+  --color-provenance-predicted-fill: #1e3048;
+  --color-provenance-recommended-fill: #1e3048;
+  --color-provenance-finance-fill: #1e3048;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -213,34 +214,71 @@ body {
   background-color: var(--color-base);
   color: var(--color-text-primary);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0;
   -webkit-font-smoothing: antialiased;
 }
 
 #root { height: 100%; display: flex; }
 
-/* Native controls (checkboxes, select menus, scrollbars) follow the theme
-   instead of rendering as light-mode widgets on a dark panel. */
-:root { color-scheme: dark; }
-[data-theme="light"] { color-scheme: light; }
+:root { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); }
 
-/* Leaflet zoom / attribution controls in the tonal system. */
+/* ── Leaflet map light mode (default) ───────────────────────────────────── */
 .leaflet-bar a,
 .leaflet-bar a:hover {
-  background: var(--color-elevated) !important;
+  background: var(--color-surface) !important;
   color: var(--color-text-primary) !important;
   border-color: var(--color-border) !important;
 }
-.leaflet-bar { border: 1px solid var(--color-border) !important; border-radius: 2px !important; box-shadow: none !important; }
+.leaflet-bar { border: 1px solid var(--color-border) !important; border-radius: 8px !important; box-shadow: var(--shadow-level1) !important; }
 .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--color-base) 80%, transparent) !important;
+  background: color-mix(in srgb, var(--color-base) 90%, transparent) !important;
   color: var(--color-text-secondary) !important;
 }
 .leaflet-control-attribution a { color: var(--color-primary) !important; }
 
-/* ── Keyframe animations ───────────────────────────────────── */
+/* Dark-mode map tile inversion */
+[data-theme="dark"] .leaflet-container .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(90%) saturate(0.6);
+  transition: filter 0.3s ease;
+}
+[data-theme="dark"] .leaflet-container {
+  background: #0c1825 !important;
+}
+
+.leaflet-container {
+  background: var(--color-base) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-level2) !important;
+}
+.leaflet-popup-tip {
+  background: var(--color-surface) !important;
+}
+.leaflet-popup-content { margin: 10px 14px !important; }
+
+.map-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--color-base), 0 0 6px var(--color-base);
+}
+
+/* ── Keyframe animations ─────────────────────────────────────────────────── */
 @keyframes slide-in-up {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -257,8 +295,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
   80%     { transform: rotate(9deg); }
 }
 @keyframes glow-critical {
-  0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,0); }
-  50%     { box-shadow: 0 0 16px 4px rgba(248,113,113,0.3); }
+  0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  50%     { box-shadow: 0 0 16px 4px rgba(220,38,38,0.2); }
 }
 @keyframes pulse-ring {
   0%   { transform: scale(1);   opacity: 0.6; }
@@ -267,48 +305,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-/* ── Leaflet map dark mode ─────────────────────────────────── */
-.leaflet-container {
-  background: var(--color-base) !important;
-  font-family: var(--font-sans) !important;
-}
-.leaflet-container .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(90%) saturate(0.6);
-  transition: filter 0.3s ease;
-}
-[data-theme="light"] .leaflet-container .leaflet-tile-pane {
-  filter: none;
-}
-[data-theme="light"] .leaflet-container {
-  background: #e8eff8 !important;
-}
-
-/* Leaflet popup dark styling */
-.leaflet-popup-content-wrapper {
-  background: var(--color-elevated) !important;
-  color: var(--color-text-primary) !important;
-  border: 1px solid var(--color-border) !important;
-  border-radius: 4px !important;
-  box-shadow: none !important;
-}
-.leaflet-popup-tip {
-  background: var(--color-elevated) !important;
-}
-.leaflet-popup-content { margin: 10px 14px !important; }
-
-/* Permanent map labels */
-.map-label {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  pointer-events: none;
-  /* Halo in the page's own base colour, so labels read on dark and light tiles. */
-  text-shadow: 0 0 3px var(--color-base), 0 0 6px var(--color-base);
 }

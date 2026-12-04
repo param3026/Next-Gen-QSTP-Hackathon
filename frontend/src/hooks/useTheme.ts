@@ -6,9 +6,10 @@ export type Theme = 'dark' | 'light'
 // so every caller — the sidebar toggle, the shell — always agrees.
 function readStoredTheme(): Theme {
   try {
-    return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'
+    const stored = localStorage.getItem('theme')
+    return stored === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 

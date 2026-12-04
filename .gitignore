@@ -10,6 +10,7 @@ dist/
 *.egg-info/
 .DS_Store
 dev_coldchain.db
+dev_coldchain*.db
 *.sqlite
 *.sqlite3
 # redis-server writes its snapshot into the working directory
@@ -18,3 +19,8 @@ coldchain.db
 
 # Local slide exports stay out of the repo
 *.pptx
+
+# Working / draft design files (not the canonical DESIGN.md)
+"New DESIGN  (1).md"
+"New DESIGN  (2).md"
+New DESIGN*.md

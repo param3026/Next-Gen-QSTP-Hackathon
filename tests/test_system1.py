@@ -6,7 +6,7 @@ like the fake LLM in ``test_intelligence_api.py``.
 from __future__ import annotations
 
 from backend.config import settings
-from backend.intelligence import engine, laya as laya_mod
+from backend.intelligence import engine, opendecider as laya_mod
 
 CONTEXT = {
     "truck": {"routeId": "R1"},

@@ -1,0 +1,3 @@
+reserve_id,node_id,product_id,on_hand_kg,daily_demand_kg,days_of_cover,critical_threshold_days,release_lead_time_hours,approval_authority,provenance
+RSV-001,RES-USL,fresh_chicken,85000,12000,7.1,3,4,Ministry of Commerce,SYNTHETIC
+RSV-002,RES-USL,fresh_milk,62000,18000,3.4,2,2,Ministry of Commerce,SYNTHETIC

@@ -13,11 +13,16 @@ from pathlib import Path
 from .db import session_scope
 from .models import (
     Device,
+    DisruptionEvent,
     Inventory,
+    LocalProduction,
     Product,
     ProductBatch,
     Route,
+    SensorReading,
     Store,
+    StrategicReserve,
+    SupplyNode,
     Truck,
     Warehouse,
 )
@@ -95,7 +100,9 @@ def seed() -> None:
         for r in _rows("trucks.csv"):
             session.merge(Truck(
                 id=r["id"], name=r["name"], device_id=r["device_id"],
-                route_id=r["route_id"], current_batch_id=r["current_batch_id"] or None,
+                vehicle_type=r.get("vehicle_type") or "truck",
+                route_id=r["route_id"] or None,
+                current_batch_id=r["current_batch_id"] or None,
                 status="active",
             ))
         # Devices reference trucks, so the truck rows must exist first. Without
@@ -107,10 +114,87 @@ def seed() -> None:
                 id=r["device_id"], truck_id=r["id"], kind="dht_gps", status="offline",
             ))
 
+        # Seed a default GPS position for vessels (Hamad Port) so they
+        # appear on the map immediately without needing live telemetry.
+        # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.
+        from sqlalchemy import text
+        # Vessels anchored in the Persian Gulf, east of Hamad Port (in the water).
+        VESSEL_POSITIONS = {
+            "V001": (24.9900, 51.6500, 2.1),  # MV Qatar Star — at anchor in the Gulf
+            "V002": (24.9650, 51.6700, 2.4),  # MV Pearl Princess — at anchor in the Gulf
+        }
+        for truck_id, (lat, lon, temp) in VESSEL_POSITIONS.items():
+            dev_id = f"VESSEL-{truck_id}"
+            ts_str = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+            # Always update vessel position (DELETE + INSERT so position stays in the sea).
+            session.execute(text(
+                "DELETE FROM sensor_readings WHERE truck_id = :tid AND src = 'seed'"
+            ), {"tid": truck_id})
+            session.execute(text("""
+                INSERT INTO sensor_readings
+                  (device_id, truck_id, ts, temperature_c, humidity_pct,
+                   latitude, longitude, speed_kmh, g_force, door_open,
+                   refrigeration_on, valid, src)
+                VALUES (:did, :tid, :ts, :temp, 85.0,
+                        :lat, :lon, 0.0, 0.0, 0,
+                        1, 1, 'seed')
+            """), {"did": dev_id, "tid": truck_id, "ts": ts_str,
+                   "temp": temp, "lat": lat, "lon": lon})
+
         for r in _rows("inventory.csv"):
             session.merge(Inventory(
                 id=r["id"], batch_id=r["batch_id"], location_type=r["location_type"],
                 location_id=r["location_id"], quantity_kg=float(r["quantity_kg"]),
                 expiry_date=_date(r["expiry_date"]), status=r["status"],
             ))
+        # ── Shock-to-Shelf supply resilience tables ──────────────────────────
+        for r in _rows("supply_nodes.csv"):
+            session.merge(SupplyNode(
+                node_id=r["node_id"], name=r["name"], node_type=r["node_type"],
+                country=r["country"], lat=float(r["lat"]), lon=float(r["lon"]),
+                chilled_capacity_kg=float(r["chilled_capacity_kg"]),
+                available_capacity_kg=float(r["available_capacity_kg"]),
+                min_temp_c=float(r["min_temp_c"]), max_temp_c=float(r["max_temp_c"]),
+                backup_power_hours=float(r["backup_power_hours"]),
+                provenance=r.get("provenance", "SYNTHETIC"),
+            ))
+        session.flush()
+
+        for r in _rows("strategic_reserves.csv"):
+            session.merge(StrategicReserve(
+                reserve_id=r["reserve_id"], node_id=r["node_id"],
+                product_id=r["product_id"], on_hand_kg=float(r["on_hand_kg"]),
+                daily_demand_kg=float(r["daily_demand_kg"]),
+                days_of_cover=float(r["days_of_cover"]),
+                critical_threshold_days=float(r["critical_threshold_days"]),
+                release_lead_time_hours=float(r["release_lead_time_hours"]),
+                approval_authority=r["approval_authority"],
+                provenance=r.get("provenance", "SYNTHETIC"),
+            ))
+
+        for r in _rows("local_production.csv"):
+            session.merge(LocalProduction(
+                producer_id=r["producer_id"], node_id=r["node_id"],
+                product_id=r["product_id"],
+                baseline_daily_kg=float(r["baseline_daily_kg"]),
+                surge_capacity_daily_kg=float(r["surge_capacity_daily_kg"]),
+                ramp_up_hours=float(r["ramp_up_hours"]),
+                unit_cost_qar_kg=float(r["unit_cost_qar_kg"]),
+                provenance=r.get("provenance", "SYNTHETIC"),
+            ))
+
+        for r in _rows("disruption_events.csv"):
+            session.merge(DisruptionEvent(
+                event_id=r["event_id"], title=r["title"],
+                event_type=r["event_type"], region=r["region"],
+                affected_node_id=r.get("affected_node_id") or None,
+                severity_0_100=int(r["severity_0_100"]),
+                confidence_0_1=float(r["confidence_0_1"]),
+                p50_delay_hours=float(r["p50_delay_hours"]),
+                p90_delay_hours=float(r["p90_delay_hours"]),
+                ambient_temp_c=float(r["ambient_temp_c"]),
+                status=r["status"], source_url=r.get("source_url") or None,
+                provenance=r.get("provenance", "SYNTHETIC"),
+            ))
+
     log.info("reference tables seeded from %s", DATA)

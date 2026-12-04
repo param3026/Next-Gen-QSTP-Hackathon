@@ -111,12 +111,12 @@ export function TruckDetail() {
             <div style={S.panelHead}>Live Temperature</div>
             <div style={{ padding: '10px 12px' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 42, fontWeight: 600, lineHeight: 1, color: riskCol, animation: 'count-up 0.6s ease-out both' }}>
-                {truck.temperatureC.toFixed(1)}°C
+                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C
               </div>
               <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)', marginTop: 6 }}>
                 Safe: {batch.safeMinTempC}°C – {batch.safeMaxTempC}°C
               </div>
-              {truck.temperatureC > batch.safeMaxTempC && (
+              {truck.temperatureC != null && truck.temperatureC > batch.safeMaxTempC && (
                 <div style={{ marginTop: 4, fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)', letterSpacing: '0.04em' }}>
                   +{(truck.temperatureC - batch.safeMaxTempC).toFixed(1)}°C ABOVE SAFE MAX
                 </div>
@@ -138,17 +138,17 @@ export function TruckDetail() {
             <div style={{ padding: '4px 12px 8px' }}>
               <Row label="Humidity"         value={`${truck.humidityPct}% RH`} />
               <Row label="Speed"            value={`${truck.speedKmh} km/h`} />
-              <Row label="G-Force"          value={`${truck.gForce.toFixed(2)} g`} />
+              <Row label="G-Force"          value={truck.gForce != null ? `${truck.gForce.toFixed(2)} g` : '— g'} />
               <Row label="Door"             value={truck.doorOpen ? 'OPEN' : 'CLOSED'}    danger={truck.doorOpen} />
               <Row label="Refrigeration"    value={truck.refrigerationOn ? 'ON' : 'OFF'}  danger={!truck.refrigerationOn} />
-              <Row label="Spoilage Prob."   value={`${(prediction.spoilageProbability * 100).toFixed(0)}%`} />
-              <Row label="Remaining Safe"   value={`${prediction.remainingShelfLifeHours}h`} />
-              <Row label="Thermal Exposure" value={prediction.thermalExposure.toFixed(1)} />
+              <Row label="Spoilage Prob."   value={prediction.spoilageProbability != null ? `${(prediction.spoilageProbability * 100).toFixed(0)}%` : '—'} />
+              <Row label="Remaining Safe"   value={prediction.remainingShelfLifeHours != null ? `${prediction.remainingShelfLifeHours}h` : '—'} />
+              <Row label="Thermal Exposure" value={prediction.thermalExposure != null ? prediction.thermalExposure.toFixed(1) : '—'} />
               {/* AI confidence bar */}
               <div style={{ marginTop: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                   <span style={S.label}>AI Confidence</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-primary)' }}>{(prediction.confidence * 100).toFixed(0)}%</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-primary)' }}>{prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(0)}%` : '—'}</span>
                 </div>
                 <div style={{ height: 4, background: 'var(--color-elevated)', borderRadius: 2, overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${prediction.confidence * 100}%`, background: 'var(--color-primary)', borderRadius: 2, transition: 'width 1.2s ease' }} />

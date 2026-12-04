@@ -64,6 +64,7 @@ def _current(session, truck: Truck) -> dict:
         "riskLevel": risk_level,
         "activeIncident": active is not None,
         "lastUpdated": (reading or {}).get("timestamp"),
+        "vehicleType": truck.vehicle_type,
         # SimTruckOptionDto fields
         "truckId": truck.id,
         "label": truck.name,

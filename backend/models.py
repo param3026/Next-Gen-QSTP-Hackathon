@@ -47,6 +47,8 @@ class Truck(Base):
     name: Mapped[str] = mapped_column(String, nullable=False)
     device_id: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     status: Mapped[str] = mapped_column(String, nullable=False, default="active")
+    # "truck" for land reefer trucks, "vessel" for container ships at port
+    vehicle_type: Mapped[str] = mapped_column(String, nullable=False, default="truck")
     route_id: Mapped[str | None] = mapped_column(ForeignKey("routes.id"))
     current_batch_id: Mapped[str | None] = mapped_column(ForeignKey("product_batches.id"))
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -268,3 +270,98 @@ class Action(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (Index("ix_actions_truck_created", "truck_id", "created_at"),)
+
+
+# ── Shock-to-Shelf: supply disruption response models ────────────────────────
+
+class DisruptionEvent(Base):
+    """A detected geopolitical / infrastructure supply shock affecting the GCC corridor."""
+    __tablename__ = "disruption_events"
+
+    event_id: Mapped[str] = mapped_column(String, primary_key=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    event_type: Mapped[str] = mapped_column(String, nullable=False)
+    region: Mapped[str] = mapped_column(String, nullable=False)
+    affected_node_id: Mapped[str | None] = mapped_column(String)
+    severity_0_100: Mapped[int] = mapped_column(Integer, nullable=False)
+    confidence_0_1: Mapped[float] = mapped_column(Float, nullable=False)
+    p50_delay_hours: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    p90_delay_hours: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    ambient_temp_c: Mapped[float] = mapped_column(Float, nullable=False, default=38.0)
+    # Workflow: DETECTED → SIMULATING → PENDING_REVIEW → APPROVED/REJECTED → EXECUTING → VERIFYING → RESOLVED
+    status: Mapped[str] = mapped_column(String, nullable=False, default="DETECTED")
+    source_url: Mapped[str | None] = mapped_column(Text)
+    provenance: Mapped[str] = mapped_column(String, nullable=False, default="SYNTHETIC")
+    simulation_result: Mapped[dict | None] = mapped_column(JSONType)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (Index("ix_disruption_events_status", "status"),)
+
+
+class SupplyNode(Base):
+    """A node in the Qatar cold-chain supply network (port, warehouse, store, farm)."""
+    __tablename__ = "supply_nodes"
+
+    node_id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    node_type: Mapped[str] = mapped_column(String, nullable=False)  # port | border_crossing | warehouse | store | reserve | farm
+    country: Mapped[str] = mapped_column(String, nullable=False)
+    lat: Mapped[float] = mapped_column(Float, nullable=False)
+    lon: Mapped[float] = mapped_column(Float, nullable=False)
+    chilled_capacity_kg: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    available_capacity_kg: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    min_temp_c: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    max_temp_c: Mapped[float] = mapped_column(Float, nullable=False, default=4.0)
+    backup_power_hours: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    provenance: Mapped[str] = mapped_column(String, nullable=False, default="SYNTHETIC")
+
+
+class StrategicReserve(Base):
+    """Qatar strategic cold reserve inventory (e.g. RES-USL at Umm Salal)."""
+    __tablename__ = "strategic_reserves"
+
+    reserve_id: Mapped[str] = mapped_column(String, primary_key=True)
+    node_id: Mapped[str] = mapped_column(ForeignKey("supply_nodes.node_id"), nullable=False)
+    product_id: Mapped[str] = mapped_column(String, nullable=False)
+    on_hand_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    daily_demand_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    days_of_cover: Mapped[float] = mapped_column(Float, nullable=False)
+    critical_threshold_days: Mapped[float] = mapped_column(Float, nullable=False, default=7.0)
+    release_lead_time_hours: Mapped[float] = mapped_column(Float, nullable=False, default=4.0)
+    approval_authority: Mapped[str] = mapped_column(String, nullable=False, default="MMUP")
+    provenance: Mapped[str] = mapped_column(String, nullable=False, default="SYNTHETIC")
+
+
+class LocalProduction(Base):
+    """Local GCC dairy / poultry producer capacity (e.g. FRM-BLD Al Khor)."""
+    __tablename__ = "local_production"
+
+    producer_id: Mapped[str] = mapped_column(String, primary_key=True)
+    node_id: Mapped[str] = mapped_column(ForeignKey("supply_nodes.node_id"), nullable=False)
+    product_id: Mapped[str] = mapped_column(String, nullable=False)
+    baseline_daily_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    surge_capacity_daily_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    ramp_up_hours: Mapped[float] = mapped_column(Float, nullable=False)
+    unit_cost_qar_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    provenance: Mapped[str] = mapped_column(String, nullable=False, default="SYNTHETIC")
+
+
+class ApprovalAuditLog(Base):
+    """Immutable audit record for every human operator decision on a disruption response."""
+    __tablename__ = "approval_audit_log"
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    event_id: Mapped[str] = mapped_column(ForeignKey("disruption_events.event_id"), nullable=False)
+    option_id: Mapped[str | None] = mapped_column(String)
+    action_verb: Mapped[str] = mapped_column(String, nullable=False)
+    operator_id: Mapped[str] = mapped_column(String, nullable=False, default="operator-1")
+    decision_status: Mapped[str] = mapped_column(String, nullable=False)  # APPROVED | REJECTED | QA_PENDING
+    rationale: Mapped[str | None] = mapped_column(Text)
+    qa_inspected_by: Mapped[str | None] = mapped_column(String)
+    simulation_version: Mapped[str | None] = mapped_column(String)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (Index("ix_audit_log_event_id", "event_id"),)

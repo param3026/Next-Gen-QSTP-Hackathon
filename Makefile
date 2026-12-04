@@ -42,6 +42,15 @@ laya-pull: ## download the Laya checkpoints once (~1.4 GB), before the demo
 laya-logs: ## follow the Laya (System 1) service log
 	$(COMPOSE) logs -f laya
 
+opendecider-serve: ## start OpenDecider (nano, CPU 0.8 GB) on port 8100 — Stage 1 drop-in for Laya
+	opendecider serve --model manjunathshiva/opendecider-nano --port 8100
+
+opendecider-serve-ollama: ## start OpenDecider via Ollama GGUF (pull first with: ollama pull hf.co/manjunathshiva/opendecider-small-GGUF:Q4_K_M)
+	opendecider serve --model "ollama:hf.co/manjunathshiva/opendecider-small-GGUF:Q4_K_M" --port 8100
+
+opendecider-stage2: ## Stage 2 (RTX 5060/5070, friend's laptop) — 4B model, higher accuracy
+	opendecider serve --model manjunathshiva/opendecider-small --port 8100
+
 build-legacy: ## build all images with the legacy builder (use if BuildKit hangs)
 	DOCKER_BUILDKIT=0 $(COMPOSE) build
 
@@ -96,4 +105,4 @@ dev-landing:  ## run the static landing page on :5174 (no backend needed)
 build-landing: ## build the landing page into landing/dist
 	cd landing && npm install && npm run build
 
-.PHONY: help demo stop nuke status clean logs sim-logs laya-pull laya-logs build-legacy control watch present present-check reset scenario predict test dev-backend dev-sim dev-sim-dry dev-web dev-nobroker dev-landing build-landing
+.PHONY: help demo stop nuke status clean logs sim-logs laya-pull laya-logs opendecider-serve opendecider-serve-ollama opendecider-stage2 build-legacy control watch present present-check reset scenario predict test dev-backend dev-sim dev-sim-dry dev-web dev-nobroker dev-landing build-landing

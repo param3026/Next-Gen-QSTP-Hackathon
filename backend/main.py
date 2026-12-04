@@ -20,7 +20,7 @@ from .db import health as db_health
 from .db import init_db
 from .ingest.consumer import pipeline
 from .intelligence.worker import worker as intelligence_worker
-from .routers import actions, events, incidents, intelligence, internal, inventory, model, opendata, routes, simulation, stores, telemetry, trucks, warehouses
+from .routers import actions, events, incidents, intelligence, internal, inventory, model, opendata, resilience, routes, simulation, stores, telemetry, trucks, warehouses
 from .routers.trucks import fleet_snapshot
 from .seed import seed
 from .ws import manager
@@ -77,6 +77,7 @@ app.include_router(simulation.router)
 app.include_router(internal.router)
 app.include_router(intelligence.router)
 app.include_router(model.router)
+app.include_router(resilience.router)
 
 
 @app.get("/", tags=["meta"])

@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Shock-to-Shelf Data Schema",
+  "description": "Field definitions for the 7 new Shock-to-Shelf tables. All provenance values must be one of: MEASURED, CALCULATED, PREDICTED, OPTIMIZED, AI-EXPLAINED, SYNTHETIC.",
+  "tables": {
+    "disruption_events": {
+      "description": "Geopolitical and environmental disruption signals affecting the GCC food supply corridor.",
+      "fields": {
+        "event_id": {"type": "string", "description": "Unique event identifier (EVT-NNN)"},
+        "title": {"type": "string", "description": "Human-readable event title"},
+        "event_type": {"type": "string", "enum": ["port_congestion", "border_delay", "infrastructure_failure", "extreme_weather", "geopolitical", "other"]},
+        "region": {"type": "string"},
+        "affected_node_id": {"type": "string", "description": "FK → supply_nodes.node_id"},
+        "severity_0_100": {"type": "number", "minimum": 0, "maximum": 100},
+        "confidence_0_1": {"type": "number", "minimum": 0, "maximum": 1},
+        "p50_delay_hours": {"type": "number", "minimum": 0, "description": "Median estimated delay in hours"},
+        "p90_delay_hours": {"type": "number", "minimum": 0, "description": "90th-percentile estimated delay in hours"},
+        "ambient_temp_c": {"type": "number", "description": "Forecasted corridor ambient temperature °C"},
+        "status": {"type": "string", "enum": ["DETECTED", "SIMULATING", "PENDING_REVIEW", "APPROVED", "EXECUTING", "VERIFYING", "RESOLVED", "REJECTED"]},
+        "source_url": {"type": "string", "format": "uri", "description": "Allowlisted source URL for evidence"},
+        "provenance": {"type": "string", "enum": ["MEASURED", "CALCULATED", "PREDICTED", "OPTIMIZED", "AI-EXPLAINED", "SYNTHETIC"]}
+      },
+      "required": ["event_id", "title", "event_type", "severity_0_100", "confidence_0_1", "p50_delay_hours", "p90_delay_hours", "status", "provenance"]
+    },
+    "supply_nodes": {
+      "description": "Cold-chain nodes: ports, borders, warehouses, strategic reserves, local producers, retail stores.",
+      "fields": {
+        "node_id": {"type": "string"},
+        "name": {"type": "string"},
+        "node_type": {"type": "string", "enum": ["port", "border_crossing", "warehouse", "strategic_reserve", "local_producer", "retail_store"]},
+        "country": {"type": "string"},
+        "lat": {"type": "number"},
+        "lon": {"type": "number"},
+        "chilled_capacity_kg": {"type": "number", "minimum": 0},
+        "available_capacity_kg": {"type": "number", "minimum": 0},
+        "min_temp_c": {"type": "number"},
+        "max_temp_c": {"type": "number"},
+        "backup_power_hours": {"type": "number", "minimum": 0},
+        "provenance": {"type": "string"}
+      },
+      "required": ["node_id", "name", "node_type", "lat", "lon", "provenance"]
+    },
+    "corridors": {
+      "description": "Refrigerated transport corridors between supply nodes with shock-adjusted delay estimates.",
+      "fields": {
+        "corridor_id": {"type": "string"},
+        "origin_node_id": {"type": "string"},
+        "dest_node_id": {"type": "string"},
+        "mode": {"type": "string"},
+        "nominal_hours": {"type": "number", "minimum": 0},
+        "p50_shock_hours": {"type": "number", "minimum": 0},
+        "p90_shock_hours": {"type": "number", "minimum": 0},
+        "distance_km": {"type": "number", "minimum": 0},
+        "reefer_plug_risk": {"type": "number", "minimum": 0, "maximum": 1, "description": "Probability of reefer plug unavailability at origin"},
+        "provenance": {"type": "string"}
+      },
+      "required": ["corridor_id", "origin_node_id", "dest_node_id", "nominal_hours", "p50_shock_hours", "p90_shock_hours", "provenance"]
+    },
+    "strategic_reserves": {
+      "description": "Government-managed strategic cold reserve inventory (e.g. Umm Salal Reserve).",
+      "fields": {
+        "reserve_id": {"type": "string"},
+        "node_id": {"type": "string", "description": "FK → supply_nodes.node_id"},
+        "product_id": {"type": "string"},
+        "on_hand_kg": {"type": "number", "minimum": 0},
+        "daily_demand_kg": {"type": "number", "minimum": 0},
+        "days_of_cover": {"type": "number", "minimum": 0},
+        "critical_threshold_days": {"type": "number", "minimum": 0},
+        "release_lead_time_hours": {"type": "number", "minimum": 0},
+        "approval_authority": {"type": "string"},
+        "provenance": {"type": "string"}
+      },
+      "required": ["reserve_id", "node_id", "product_id", "on_hand_kg", "days_of_cover", "provenance"]
+    },
+    "local_production": {
+      "description": "Local dairy and poultry producers with surge capacity (e.g. Al Khor FRM-BLD).",
+      "fields": {
+        "producer_id": {"type": "string"},
+        "node_id": {"type": "string", "description": "FK → supply_nodes.node_id"},
+        "product_id": {"type": "string"},
+        "baseline_daily_kg": {"type": "number", "minimum": 0},
+        "surge_capacity_daily_kg": {"type": "number", "minimum": 0},
+        "ramp_up_hours": {"type": "number", "minimum": 0},
+        "unit_cost_qar_kg": {"type": "number", "minimum": 0},
+        "provenance": {"type": "string"}
+      },
+      "required": ["producer_id", "node_id", "product_id", "baseline_daily_kg", "surge_capacity_daily_kg", "ramp_up_hours", "provenance"]
+    },
+    "response_options": {
+      "description": "Pre-computed reference options per event (seed only). Live simulations recompute from current data via shock.py.",
+      "fields": {
+        "option_id": {"type": "string"},
+        "event_id": {"type": "string", "description": "FK → disruption_events.event_id"},
+        "action_verb": {"type": "string", "enum": ["CONTINUE", "REROUTE", "PRIORITY_DELIVERY", "RELEASE_RESERVE", "LOCAL_RAMP_UP", "DISPOSE"]},
+        "target_node_id": {"type": "string"},
+        "eta_hours": {"type": "number"},
+        "capacity_kg": {"type": "number"},
+        "cost_qar": {"type": "number"},
+        "days_of_cover_gained": {"type": "number"},
+        "food_saved_kg": {"type": "number"},
+        "qa_signoff_required": {"type": "boolean"},
+        "provenance": {"type": "string"}
+      },
+      "required": ["option_id", "event_id", "action_verb", "qa_signoff_required", "provenance"]
+    },
+    "approval_audit_log": {
+      "description": "Immutable audit trail of every operator decision on a disruption response.",
+      "fields": {
+        "id": {"type": "integer", "description": "Auto-increment primary key"},
+        "event_id": {"type": "string", "description": "FK → disruption_events.event_id"},
+        "option_id": {"type": "string"},
+        "action_verb": {"type": "string"},
+        "operator_id": {"type": "string"},
+        "decision_status": {"type": "string", "enum": ["APPROVED", "REJECTED", "QA_PENDING"]},
+        "rationale": {"type": "string"},
+        "qa_inspected_by": {"type": "string"},
+        "simulation_version": {"type": "string"},
+        "created_at": {"type": "string", "format": "date-time"}
+      },
+      "required": ["event_id", "action_verb", "operator_id", "decision_status", "created_at"]
+    }
+  }
+}

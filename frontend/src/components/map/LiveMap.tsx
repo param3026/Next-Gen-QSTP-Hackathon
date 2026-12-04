@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { useEffect } from 'react'
 import type { TruckSummary } from '../../types'
-import { HYPERMARKETS, MAP_CENTER, MAP_ZOOM, PLACE_COLORS, RISK_COLORS, SUPERMARKETS, WAREHOUSES } from './mapConfig'
+import { HYPERMARKETS, MAP_CENTER, MAP_ZOOM, PLACE_COLORS, PORTS, RISK_COLORS, SUPERMARKETS, WAREHOUSES } from './mapConfig'
 
 delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -11,6 +11,37 @@ L.Icon.Default.mergeOptions({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 })
+
+/* ── Vessel icon (container ship, side view) ───────────────── */
+function createVesselIcon(riskLevel: string, isActive: boolean) {
+  const color = RISK_COLORS[riskLevel] ?? 'var(--color-text-secondary)'
+  const dark = 'var(--color-on-accent)'
+  const pulse = isActive
+    ? `<circle cx="24" cy="12" r="20" fill="${color}" opacity="0">
+         <animate attributeName="r" values="16;26;16" dur="2.5s" repeatCount="indefinite"/>
+         <animate attributeName="opacity" values="0.35;0;0.35" dur="2.5s" repeatCount="indefinite"/>
+       </circle>`
+    : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="28" viewBox="0 0 64 28">
+    ${pulse}
+    <!-- Hull -->
+    <path d="M4,14 L4,22 Q4,24 6,24 L58,24 Q60,24 60,22 L60,14 Z" fill="${color}" stroke="${dark}" stroke-width="1.5"/>
+    <!-- Bow (pointed front) -->
+    <path d="M60,14 L64,20 L60,22" fill="${color}" stroke="${dark}" stroke-width="1.2"/>
+    <!-- Deck containers -->
+    <rect x="8" y="8" width="10" height="6" rx="1" fill="${dark}" opacity="0.5"/>
+    <rect x="20" y="8" width="10" height="6" rx="1" fill="${dark}" opacity="0.5"/>
+    <rect x="32" y="8" width="10" height="6" rx="1" fill="${dark}" opacity="0.5"/>
+    <rect x="44" y="8" width="10" height="6" rx="1" fill="${dark}" opacity="0.5"/>
+    <!-- Funnel/stack -->
+    <rect x="12" y="2" width="6" height="8" rx="1" fill="${color}" stroke="${dark}" stroke-width="1.2"/>
+    <!-- Water line -->
+    <line x1="2" y1="24" x2="62" y2="24" stroke="${dark}" stroke-width="1" opacity="0.4"/>
+  </svg>`
+  return L.divIcon({
+    html: svg, className: '', iconSize: [56, 32], iconAnchor: [28, 28], popupAnchor: [0, -28],
+  })
+}
 
 /* ── Truck icon (side-view box truck SVG) ──────────────────── */
 function createTruckIcon(riskLevel: string, isActive: boolean) {
@@ -48,6 +79,20 @@ function createTruckIcon(riskLevel: string, isActive: boolean) {
 }
 
 /* ── Location icons ────────────────────────────────────────── */
+function createPortIcon() {
+  const c = '#0B5FFF'
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38">
+    <circle cx="19" cy="19" r="17" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="2"/>
+    <!-- Anchor symbol -->
+    <circle cx="19" cy="13" r="3.5" fill="none" stroke="${c}" stroke-width="2"/>
+    <line x1="19" y1="16.5" x2="19" y2="29" stroke="${c}" stroke-width="2"/>
+    <path d="M12,22 Q19,30 26,22" fill="none" stroke="${c}" stroke-width="2"/>
+    <line x1="12" y1="22" x2="9" y2="22" stroke="${c}" stroke-width="2"/>
+    <line x1="26" y1="22" x2="29" y2="22" stroke="${c}" stroke-width="2"/>
+  </svg>`
+  return L.divIcon({ html: svg, className: '', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -20] })
+}
+
 function createWarehouseIcon() {
   const c = PLACE_COLORS.warehouse
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
@@ -101,8 +146,9 @@ function createLabelIcon(text: string, color: string) {
 function MapUpdater({ trucks }: { trucks: TruckSummary[] }) {
   const map = useMap()
   useEffect(() => {
-    if (trucks.length > 0) {
-      const bounds = L.latLngBounds(trucks.map((t) => [t.latitude, t.longitude]))
+    const located = trucks.filter((t) => t.latitude != null && t.longitude != null)
+    if (located.length > 0) {
+      const bounds = L.latLngBounds(located.map((t) => [t.latitude!, t.longitude!]))
       map.fitBounds(bounds, { padding: [80, 80], maxZoom: 13 })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -135,6 +181,20 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
         updateWhenZooming={false}
       />
       <MapUpdater trucks={trucks} />
+
+      {/* ── Ports ───────────────────────────────────────────── */}
+      {PORTS.map((p) => (
+        <Marker key={p.id} position={[p.lat, p.lon]} icon={createPortIcon()}>
+          <Tooltip direction="top" offset={[0, -20]} permanent opacity={0.9}>
+            <span style={{ fontWeight: 700, fontSize: 10, color: '#0B5FFF', letterSpacing: '0.08em' }}>
+              ⚓ {p.name.toUpperCase()}
+            </span>
+          </Tooltip>
+          <Popup>
+            <LocationPopup name={p.name} type="SUPPLY PORT" color="#0B5FFF" />
+          </Popup>
+        </Marker>
+      ))}
 
       {/* ── Warehouses ──────────────────────────────────────── */}
       {WAREHOUSES.map((wh) => (
@@ -175,12 +235,14 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
         <Marker key={`${s.id}-label`} position={[s.lat - 0.002, s.lon]} icon={createLabelIcon(s.name.split(' ')[0], PLACE_COLORS.store)} interactive={false} />
       ))}
 
-      {/* ── Trucks ──────────────────────────────────────────── */}
-      {trucks.map((truck) => (
+      {/* ── Trucks — only render markers once GPS is known ────── */}
+      {trucks.filter((t) => t.latitude != null && t.longitude != null).map((truck) => (
         <Marker
           key={truck.id}
-          position={[truck.latitude, truck.longitude]}
-          icon={createTruckIcon(truck.riskLevel, truck.activeIncident)}
+          position={[truck.latitude!, truck.longitude!]}
+          icon={truck.vehicleType === 'vessel'
+            ? createVesselIcon(truck.riskLevel, truck.activeIncident)
+            : createTruckIcon(truck.riskLevel, truck.activeIncident)}
           eventHandlers={{ click: () => onTruckClick(truck.id) }}
         >
           <Popup>
@@ -192,7 +254,7 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
                 </span>
               </div>
               <div style={{ fontFamily: 'monospace', fontSize: 12, marginBottom: 2 }}>
-                {truck.temperatureC.toFixed(1)}°C · {truck.humidityPct}% RH
+                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C · {truck.humidityPct ?? '—'}% RH
               </div>
               <div style={{ fontFamily: 'monospace', fontSize: 11, opacity: 0.7 }}>
                 {truck.speedKmh} km/h · Score {truck.riskScore}
