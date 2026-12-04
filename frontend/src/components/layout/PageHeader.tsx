@@ -1,3 +1,4 @@
+import { BrandMark } from './BrandMark'
 import type { ReactNode } from 'react'
 
 // Clean minimal header — no decorative strips, no colored borders.
@@ -32,15 +33,7 @@ export function PageHeader({
           <span style={{ width: 1, height: 14, background: 'var(--color-border)', flexShrink: 0 }} />
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 11,
-            fontWeight: 600,
-            color: 'var(--color-primary)',
-            letterSpacing: '0.1em',
-          }}>
-            HISN
-          </span>
+          <BrandMark size={24} />
           <span style={{ color: 'var(--color-border)', userSelect: 'none' }}>/</span>
           <h1 style={{
             margin: 0,

@@ -91,8 +91,8 @@ class LLMClient:
         headers = {
             "Authorization": f"Bearer {self._key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/coldchain",
-            "X-Title": "Thermal Trace",
+            "HTTP-Referer": "https://github.com/param3026/Next-Gen-QSTP-Hackathon",
+            "X-Title": "HISN - Gulf Food Resilience Platform",
         }
         try:
             with httpx.Client(timeout=settings.llm_timeout_s) as http:

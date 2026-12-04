@@ -1,15 +1,15 @@
-# GCC Food Resilience — how the demo works
+# HISN | حصن — Gulf Food Resilience Platform — how the demo works
 
-The app answers two questions at different scales. **SIM** asks what happens to one shipment when its journey changes. **SHOCK** asks how the supply network could respond when a port, border crossing, or warehouse is disrupted. Start with the chicken truck to see the evidence, then open Shock to see how an operator chooses a response.
+The app answers two questions at different scales. The **OPS** simulation controls show what happens to one shipment when its journey changes. **SHOCK** asks how the supply network could respond when a port, border crossing, or warehouse is disrupted. Start with the chicken truck to see the evidence, then open Shock to see how an operator chooses a response.
 
 ## A three-minute walkthrough
 
-1. Open [Truck T102](http://127.0.0.1:57285/trucks/T102). It carries **500 kg of Fresh Chicken**, batch **CHK-1029**, with a configured temperature range of **0–4 °C**. The local launcher starts a refrigeration failure on this truck.
-2. Open [SIM](http://127.0.0.1:57285/simulation) and select **T102**. The screen can initially show **T101**, which carries a different chicken batch. Reset T102 to see a normal baseline, let several readings arrive, then select **Refrigeration Failure** and press **Start**. Reset preserves the stored chart history.
-3. Return to T102. Look for the cooling indicator switching off, the temperature rising past the 4 °C line, and exposure accumulating. The simulator publishes about every **3 seconds**. The truck-detail history polls every **30 seconds**, so the chart can update several points at once. Select **Normal** and start again to watch the simulated air temperature move back toward its setpoint.
-4. Open [SHOCK](http://127.0.0.1:57285/disruptions), select the **Hamad Port congestion** event and run its simulation. Compare the feasible actions, kilograms saved, cost and shelf-life estimates. In the verified run, OpenDecider recommended **REROUTE**. The operator can approve or reject an option. Approval records a simulated decision.
+1. Open **T102** from **FLEET**. It carries **500 kg of Fresh Chicken**, batch **CHK-1029**, with a configured temperature range of **0–4 °C**. The local launcher starts a refrigeration failure on this truck.
+2. On **OPS**, open Simulation Control, select **T102** and **Refrigeration Failure**, then press **TRIGGER**.
+3. Return to T102. Look for the cooling indicator switching off, the temperature rising past the 4 °C line, and exposure accumulating. The simulator publishes about every **3 seconds**. The truck-detail history polls every **30 seconds**, so the chart can update several points at once. Trigger **Normal Operation** on OPS to watch the simulated air temperature move back toward its setpoint.
+4. Open **SHOCK**, select the **Hamad Port congestion** event and run its simulation. Compare the feasible actions, kilograms saved, cost and shelf-life estimates. In the verified run, OpenDecider recommended **REROUTE**. The operator can approve or reject an option. Approval records a simulated decision.
 
-These links use the port assigned to the verified local session. After a restart, [Open Dashboard.cmd](./zip-start/Next-Gen-QSTP-Hackathon-main/Open%20Dashboard.cmd) opens the new address. Keep the launcher running during the demo.
+On Windows, [Open Dashboard.cmd](./Open%20Dashboard.cmd) opens the new address. Keep the launcher running during the demo.
 
 ## What each screen is for
 
@@ -17,13 +17,7 @@ These links use the port assigned to the verified local session. After a restart
 |---|---|
 | **OPS** | Start here for a fleet-wide view of conditions and alerts. |
 | **FLEET** and **Truck detail** | Pick a shipment and inspect its batch, temperature, humidity, GPS trail, exposure and recommended action. |
-| **MAP** | See where vehicles are along their routes. Four road trucks move in the simulator. Two vessels have seeded positions at sea. |
-| **ALERT** | Inspect incidents raised by the backend as incoming readings meet its alert rules. |
-| **SIM** | Change one truck’s scenario and watch its readings. Start applies the selected scenario; Stop pauses it; Reset returns it to its initial state. |
-| **MODEL** | Inspect how the system turns a batch’s temperature history into estimates of deterioration, remaining shelf life and risk. |
-| **OPT** | Examine shipment-level intervention options and the reasoning behind a recommendation. |
-| **LOSS** and **INV** | Review estimated food loss or savings and the inventory picture. Estimated kilograms saved are scenario outputs; actual savings would require follow-up measurements. |
-| **CMP** | Compare scenarios side by side to explain how different assumptions change the outcome. |
+| **IMPACT** | Review inventory risk, estimated savings and resolved incidents. |
 | **SHOCK** | Simulate a network disruption, compare six responses and record an operator decision. |
 
 ## How a reading reaches the graph
@@ -66,11 +60,11 @@ The Shock backend evaluates options using shipment quantities, storage capacity,
 
 The RTX laptop serves a **Qwen3-4B base model with a fine-tuned OpenDecider adapter**. The two training passes used 36 synthetic examples covering the six Shock actions. The second pass selected the expected action in **5 of 6** held-out synthetic cases. It still chose reserve release for the local-production case. Six cases are too few to establish field accuracy.
 
-The temperature and GPS graphs come from the simulator. Backend formulas use temperature history to estimate deterioration and remaining shelf life. OpenDecider supplies an additional decision signal. The delay and shelf-life LightGBM models described in the handoff remain untrained. Downloaded reference datasets are separate from the live telemetry database. [Saved model evaluation](./zip-start/Next-Gen-QSTP-Hackathon-main/training/models/opendecider-coldchain-v2/evaluation.json)
+The temperature and GPS graphs come from the simulator. Backend formulas use temperature history to estimate deterioration and remaining shelf life. OpenDecider supplies an additional decision signal. The delay and shelf-life LightGBM models described in the handoff remain untrained. Downloaded reference datasets are separate from the live telemetry database. [Saved model evaluation](./training/models/opendecider-coldchain-v2/evaluation.json)
 
 ## Where to make changes
 
-Paths below are relative to the [project folder](./zip-start/Next-Gen-QSTP-Hackathon-main/).
+Paths below are relative to the [project folder](./).
 
 | If you want to change… | Start here | What it affects |
 |---|---|---|

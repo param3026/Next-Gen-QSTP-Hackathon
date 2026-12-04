@@ -30,6 +30,11 @@ from .models import (
 log = logging.getLogger("coldchain.seed")
 DATA = Path(__file__).resolve().parent.parent / "data"
 
+VESSEL_POSITIONS = {
+    "V001": (24.9900, 51.6500, 2.1),  # MV Qatar Star — at anchor in the Gulf
+    "V002": (24.9650, 51.6700, 2.4),  # MV Pearl Princess — at anchor in the Gulf
+}
+
 
 def _rows(name: str) -> list[dict]:
     with open(DATA / name, newline="") as fh:
@@ -120,10 +125,6 @@ def seed() -> None:
         # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.
         from sqlalchemy import text
         # Vessels anchored in the Persian Gulf, east of Hamad Port (in the water).
-        VESSEL_POSITIONS = {
-            "V001": (24.9900, 51.6500, 2.1),  # MV Qatar Star — at anchor in the Gulf
-            "V002": (24.9650, 51.6700, 2.4),  # MV Pearl Princess — at anchor in the Gulf
-        }
         for truck_id, (lat, lon, temp) in VESSEL_POSITIONS.items():
             dev_id = f"VESSEL-{truck_id}"
             ts_str = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")

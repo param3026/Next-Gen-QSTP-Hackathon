@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { AnimatedNumber } from '../components/common/AnimatedNumber'
+import { useCardStagger } from '../hooks/useDashboardMotion'
+import { ShipToShelf } from '../components/map/ShipToShelf'
 import { useNavigate } from 'react-router-dom'
 import { ConnectionStatus } from '../components/common/ConnectionStatus'
 import { NotificationBell } from '../components/common/NotificationBell'
@@ -11,29 +13,6 @@ import { useTrucks } from '../hooks/useTrucks'
 import { useWebSocket } from '../hooks/useWebSocket'
 import { useFoodLossAnalytics } from '../api/hooks/useAnalytics'
 import { TruckIcon, VesselIcon, ThermometerIcon } from '../components/icons'
-
-// Smooth count-up: animates a numeric value from 0 → target over ~700 ms.
-function useCountUp(target: number, duration = 700) {
-  const [display, setDisplay] = useState(0)
-  const prev = useRef(0)
-  useEffect(() => {
-    const start = prev.current
-    const delta = target - start
-    if (delta === 0) return
-    const t0 = performance.now()
-    let raf = 0
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration)
-      const eased = 1 - Math.pow(1 - p, 3) // ease-out cubic
-      setDisplay(Math.round(start + delta * eased))
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else prev.current = target
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, duration])
-  return display
-}
 
 // ── Shared card shell ─────────────────────────────────────────────────────────
 const card: React.CSSProperties = {
@@ -66,19 +45,12 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 // ── KPI card — count-up animation on value change ────────────────────────────
-function KpiCard({ label, value, unit, status, index = 0 }: {
+function KpiCard({ label, value, unit, status }: {
   label: string
   value: string | number
   unit?: string
   status?: 'ok' | 'warn' | 'danger' | 'neutral'
-  index?: number
 }) {
-  const numeric = typeof value === 'number' ? value : parseFloat(String(value).replace(/[^0-9.]/g, '')) || 0
-  const animated = useCountUp(numeric)
-  const displayValue = typeof value === 'number'
-    ? animated
-    : String(value).replace(/\d+/, String(animated))
-
   const valueColor =
     status === 'ok'     ? 'var(--color-risk-low)' :
     status === 'warn'   ? 'var(--color-risk-medium)' :
@@ -88,7 +60,6 @@ function KpiCard({ label, value, unit, status, index = 0 }: {
     <div style={{
       ...card,
       padding: '14px 16px',
-      animation: `slide-in-up 0.3s ease-out ${index * 60}ms both`,
     }}>
       <div style={{
         fontFamily: 'var(--font-sans)',
@@ -107,7 +78,7 @@ function KpiCard({ label, value, unit, status, index = 0 }: {
           color: valueColor,
           transition: 'color 0.4s ease',
         }}>
-          {displayValue}
+          {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
         </span>
         {unit && (
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
@@ -189,6 +160,7 @@ function SensorRow({ truck, onClick }: {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export function CommandCenter() {
+  const cards = useCardStagger()
   const navigate = useNavigate()
   const { data: trucks = [] } = useTrucks()
   const { data: incidents = [] } = useIncidents()
@@ -217,27 +189,28 @@ export function CommandCenter() {
       </PageHeader>
 
       {/* KPI strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, padding: '10px 16px 0' }}>
-        <KpiCard index={0}
+      <div ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, padding: '10px 16px 0' }}>
+        <KpiCard
           label="Fleet active"
           value={`${fleetTrucks.length}T · ${fleetVessels.length}V`}
           status="neutral"
         />
-        <KpiCard index={1}
+        <KpiCard
           label="At risk"
           value={atRisk}
           unit={atRisk > 0 ? `open incident${openCount !== 1 ? 's' : ''}: ${openCount}` : undefined}
           status={atRisk > 0 ? 'danger' : 'neutral'}
         />
-        <KpiCard index={2}
+        <KpiCard
           label="Food saved"
           value={foodLoss ? Math.round(foodLoss.savedKg) : 2400}
           unit="kg"
           status={foodLoss ? 'ok' : 'neutral'}
         />
-        <KpiCard index={3}
+        <KpiCard
           label="Loss prevented"
-          value={foodLoss ? `QAR ${Math.round(foodLoss.estimatedFinancialLossPrevented / 1000)}k` : 'QAR 97k'}
+          value={Math.round(foodLoss?.estimatedFinancialLossPrevented ?? 97000)}
+          unit="QAR"
           status={foodLoss ? 'ok' : 'neutral'}
         />
       </div>
@@ -278,6 +251,7 @@ export function CommandCenter() {
           <div style={{ flex: 1, minHeight: 0 }}>
             <LiveMap trucks={trucks} onTruckClick={id => navigate(`/trucks/${id}`)} />
           </div>
+          <ShipToShelf />
         </div>
 
         {/* Right column */}

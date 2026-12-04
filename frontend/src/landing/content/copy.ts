@@ -1,10 +1,8 @@
-// Every sentence on the page lives here. Source: pitch/DECK.md and README.md;
-// edit the pitch first, then mirror it here, so the deck and the site agree.
-
+// Landing copy for the HISN dashboard and presentation.
 // When embedded in the main React app, navigation is in-app via the router.
 // All CTA links use this path; react-router's <a href="/ops"> handles it.
 export const APP_URL = '/ops'
-export const REPO_URL = 'https://github.com/Isl-d/Reboot-The-Earth-Cold-Chain-Logistics'
+export const REPO_URL = 'https://github.com/param3026/Next-Gen-QSTP-Hackathon'
 
 export const brand = {
   name: 'HISN',

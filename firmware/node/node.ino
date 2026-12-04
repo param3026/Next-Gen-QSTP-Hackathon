@@ -1,7 +1,7 @@
 /*
- * ColdGuard sensor node - NodeMCU ESP8266 (ESP-12E) + DHT11
+ * HISN sensor node - NodeMCU ESP8266 (ESP-12E) + DHT11
  *
- * Publishes every 2 s to  coldguard/TRK-07/telemetry
+ * Publishes every 2 s to  hisn/TRK-07/telemetry
  *     {"truck_id":"TRK-07","air_c":3.4,"hum_pct":86,"door_open":false}
  * The backend adds the timestamp, the position along route R1, the product and
  * the quantity (CLAUDE.md section 6).
@@ -33,8 +33,8 @@ const char* MQTT_HOST = "192.168.1.50";       // the laptop's fixed IP on the de
 const uint16_t MQTT_PORT = 1883;
 
 const char* TRUCK_ID  = "TRK-07";
-const char* TOPIC     = "coldguard/TRK-07/telemetry";
-const char* CLIENT_ID = "coldguard-node1";
+const char* TOPIC     = "hisn/TRK-07/telemetry";
+const char* CLIENT_ID = "hisn-node1";
 
 const uint8_t DHT_PIN  = 4;                   // D2
 const uint8_t DOOR_PIN = 14;                  // D5, optional lid switch (LOW = closed)
@@ -88,7 +88,7 @@ void setup() {
   Serial.begin(115200);
   delay(50);
   Serial.println();
-  Serial.println("ColdGuard node starting");
+  Serial.println("HISN node starting");
 
   pinMode(LED_PIN, OUTPUT);
   setLed(true);

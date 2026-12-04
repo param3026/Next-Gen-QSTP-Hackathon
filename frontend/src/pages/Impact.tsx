@@ -1,3 +1,6 @@
+import { AnimatedNumber } from '../components/common/AnimatedNumber'
+import { FoodLossChart } from '../components/charts/FoodLossChart'
+import { useCardStagger } from '../hooks/useDashboardMotion'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -54,7 +57,7 @@ function timeAgo(ts: string) {
 
 // ── KPI card — plain white, number carries color only when status warrants it ─
 function KpiCard({ label, value, unit, sub, valueColor }: {
-  label: string; value: string | number; unit?: string; sub?: string; valueColor?: string
+  label: string; value: number; unit?: string; sub?: string; valueColor?: string
 }) {
   return (
     <div style={{
@@ -67,7 +70,7 @@ function KpiCard({ label, value, unit, sub, valueColor }: {
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
         <span style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, lineHeight: 1, color: valueColor ?? 'var(--color-text-primary)' }}>
-          {value}
+          <AnimatedNumber value={value} />
         </span>
         {unit && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)' }}>{unit}</span>}
       </div>
@@ -78,6 +81,7 @@ function KpiCard({ label, value, unit, sub, valueColor }: {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export function Impact() {
+  const cards = useCardStagger()
   const navigate = useNavigate()
   const { data: foodLoss } = useFoodLossAnalytics()
   const { data: liveIncidents = [] } = useIncidents()
@@ -120,16 +124,18 @@ export function Impact() {
       <div style={{ flex: 1, overflowY: 'auto', padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {/* KPI row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>
-          <KpiCard label="Food saved"       value={totalSavedKg.toLocaleString()} unit="kg"  valueColor="var(--color-risk-low)"  sub="cumulative" />
-          <KpiCard label="Loss prevented"   value={`QAR ${Math.round(lossPrevented / 1000)}k`}      valueColor="var(--color-risk-low)"  sub="financial" />
-          <KpiCard label="CO₂e avoided"     value={co2e.toLocaleString()}          unit="kg"  sub="~2.5× food saved" />
-          <KpiCard label="Total inventory"  value={totalInvKg.toLocaleString()}     unit="kg"  sub={`${INVENTORY.length} batches`} />
+        <div ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>
+          <KpiCard label="Food saved"       value={totalSavedKg} unit="kg"  valueColor="var(--color-risk-low)"  sub="cumulative" />
+          <KpiCard label="Loss prevented"   value={lossPrevented} unit="QAR"      valueColor="var(--color-risk-low)"  sub="financial" />
+          <KpiCard label="CO₂e avoided"     value={co2e}          unit="kg"  sub="~2.5× food saved" />
+          <KpiCard label="Total inventory"  value={totalInvKg}     unit="kg"  sub={`${INVENTORY.length} batches`} />
           <KpiCard label="At risk now"      value={atRisk}                          valueColor={atRisk > 0 ? 'var(--color-risk-high)' : undefined} sub={atRisk > 0 ? 'vehicles' : 'All clear'} />
         </div>
 
+        <FoodLossChart />
+
         {/* Two-column: Inventory | History */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,0.85fr)', gap: 10, minHeight: 0, flex: 1 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,0.85fr)', gap: 10, minHeight: 245, flex: 1 }}>
 
           {/* Inventory */}
           <div style={panelStyle}>
@@ -279,9 +285,9 @@ export function Impact() {
         {/* Strategic nodes */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
           {[
-            { title: 'Strategic reserve', id: 'RES-USL', qty: '2,800 kg', product: 'Chicken (frozen)',  doc: '11.2d', status: 'Adequate' },
-            { title: 'Local production',  id: 'FRM-BLD', qty: '940 kg',   product: 'Fresh vegetables',  doc: '—',     status: 'Ramping' },
-            { title: 'Port buffer zone',  id: 'HAM-PORT',qty: '12,400 kg',product: 'Multi-category',    doc: '4.8d',  status: 'Adequate' },
+            { title: 'Strategic reserve', id: 'RES-USL', qty: '2,800 kg', product: 'Chicken (frozen)',  doc: 11.2, status: 'Adequate' },
+            { title: 'Local production',  id: 'FRM-BLD', qty: '940 kg',   product: 'Fresh vegetables',  doc: null,     status: 'Ramping' },
+            { title: 'Port buffer zone',  id: 'HAM-PORT',qty: '12,400 kg',product: 'Multi-category',    doc: 4.8,  status: 'Adequate' },
           ].map(node => (
             <div key={node.id} style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 6, padding: '14px 16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -293,7 +299,7 @@ export function Impact() {
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>{node.id}</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
-                  {node.doc !== '—' ? `DoC: ${node.doc}` : ''}
+                  {node.doc != null && <>Days of cover: <AnimatedNumber value={node.doc} decimals={1} />d</>}
                 </span>
               </div>
             </div>

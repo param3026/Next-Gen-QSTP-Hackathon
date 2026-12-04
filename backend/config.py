@@ -13,9 +13,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CC_", env_file=".env", extra="ignore")
 
-    app_name: str = "GCC Food Resilience Intelligence Platform"
+    app_name: str = "HISN | حصن — Gulf Food Resilience Platform"
 
     # --- infrastructure ---------------------------------------------------
+    embedded_sim: bool = False
+    static_dir: str = ""
     mqtt_host: str = "localhost"
     mqtt_port: int = 1883
     mqtt_client_id: str = "coldchain-backend"
@@ -129,6 +131,7 @@ class Settings(BaseSettings):
 
     # --- Shock-to-Shelf resilience (supply disruption response) -----------
     # Additional MQTT topic published by the hardware node (NodeMCU TRK-07).
+    hardware_topic: str = "hisn/+/telemetry"
     hardware_topic_legacy: str = "coldguard/+/telemetry"
     # Sensor heartbeat gap above which telemetry is treated as SENSOR_FAULT.
     sensor_staleness_minutes: float = 15.0

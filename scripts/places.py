@@ -1,4 +1,4 @@
-"""Shared place and route definitions for the ColdGuard demo.
+"""Shared place and route definitions for the HISN demo.
 
 Coordinates are APPROXIMATE (area level). Run scripts/fetch_open_data.py on a
 laptop with internet to replace routes with real road geometry (OSRM) and add

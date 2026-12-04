@@ -36,11 +36,11 @@ export function Sidebar() {
       {/* Brand mark — clicking always returns to the home page */}
       <NavLink
         to="/"
-        title="HISN — home"
+        title="HISN | حصن — Gulf Food Resilience Platform"
         aria-label="HISN home"
         style={{ marginBottom: 18, display: 'block', outline: 'none' }}
       >
-        <BrandMark size={38} />
+        <BrandMark size={29} />
       </NavLink>
 
       {/* Nav items */}

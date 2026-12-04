@@ -5,10 +5,7 @@ ownership rules see [../ARCHITECTURE.md](../ARCHITECTURE.md); for the wire
 contract see [API_CONTRACT.md](API_CONTRACT.md); for the objects see
 [DOMAIN_MODEL.md](DOMAIN_MODEL.md).
 
-> This file replaces the original `docs/file-map.md`, which described the
-> retired ColdGuard repository (79 files, `COLDGUARD_*` env vars, `web/`,
-> `simulator/`). That code now lives under `legacy/` and is not part of the
-> running system.
+> Historical implementations are archived under `legacy/`.
 
 ## Canonical stack
 

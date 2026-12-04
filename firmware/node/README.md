@@ -1,4 +1,4 @@
-# The sensor node
+# HISN sensor node
 
 One NodeMCU ESP8266 with a DHT11, taped inside the lid of a cooler box with two
 ice packs. It is the only real truck in the fleet: TRK-07.
@@ -32,7 +32,7 @@ in on the demo laptop and do not commit it.
 
 ## What it does
 
-- Publishes every 2 s to `coldguard/TRK-07/telemetry`:
+- Publishes every 2 s to `hisn/TRK-07/telemetry`:
   `{"truck_id":"TRK-07","air_c":3.4,"hum_pct":86,"door_open":false}`
 - Reconnects to Wi-Fi and to MQTT on its own, without rebooting.
 - The blue LED is **on while it is not connected** — the fastest way to see a
@@ -43,7 +43,7 @@ in on the demo laptop and do not commit it.
 ## Checks before the demo
 
 ```bash
-mosquitto_sub -h localhost -t 'coldguard/#' -v     # readings arriving?
+mosquitto_sub -h localhost -t 'hisn/#' -v     # readings arriving?
 curl -s localhost:8000/api/trucks/TRK-07 | grep live_sensor
 ```
 

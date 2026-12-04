@@ -3,7 +3,7 @@ import BackgroundVideo, { hasVideo } from '../components/BackgroundVideo'
 import DigitalOverlay from '../components/DigitalOverlay'
 import ProvenanceTag from '../components/ProvenanceTag'
 import SplitWords from '../components/SplitWords'
-import ThermalTraceCard from '../components/ThermalTraceCard'
+import TelemetryCard from '../components/TelemetryCard'
 import { APP_URL, hero } from '../content/copy'
 
 export default function Hero() {
@@ -73,7 +73,7 @@ export default function Hero() {
         </div>
 
         <div className="rise-right" style={{ animationDelay: '520ms' }}>
-          <ThermalTraceCard />
+          <TelemetryCard />
         </div>
       </div>
 

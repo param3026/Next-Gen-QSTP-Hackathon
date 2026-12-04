@@ -1,4 +1,4 @@
-# Domain Model — Thermal Trace
+# Domain Model — HISN | حصن — Gulf Food Resilience Platform
 
 > Single source of truth for domain objects, fields, types and relationships.
 > Persisted objects come from `backend/models.py`; the embedded result shapes

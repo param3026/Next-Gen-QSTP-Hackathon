@@ -1,4 +1,4 @@
-# Full System Pipeline — AI Cold Chain & Food Loss Platform
+# Full System Pipeline — HISN | حصن — Gulf Food Resilience Platform
 
 > **Vision vs. implementation.** This is the user-provided target diagram.
 > The shipped system implements it with a deliberately simpler stack: Mosquitto

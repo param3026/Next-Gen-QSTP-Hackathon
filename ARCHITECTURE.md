@@ -1,4 +1,4 @@
-# Architecture — Thermal Trace
+# Architecture — HISN | حصن — Gulf Food Resilience Platform
 
 > Single source of truth for the system architecture. If this document and any
 > other file disagree, this document wins. Domain objects live in
@@ -189,7 +189,7 @@ requirements.txt .env.example
 
 ## 5. Legacy / retired
 
-The original ColdGuard code **lives under `legacy/`** (see
+The original prototype code **lives under `legacy/`** (see
 [`legacy/README.md`](legacy/README.md)). Nothing in the canonical stack
 (`backend/`, `sensor-simulator/`, `frontend/`, `scripts/`, `tests/`, `data/`)
 imports from it, and `make test` does not collect it. It is kept for reference,
@@ -199,8 +199,8 @@ not to build on.
 |---|---|
 | `web/` | Earlier Vite frontend. Superseded by `frontend/` (merged Person 1 + Person 2). |
 | `simulator/sim.py` | Earlier single-file simulator. Superseded by `sensor-simulator/` reading the shared `data/*.csv`. |
-| `backend/agent.py` | Dead ColdGuard module. Superseded by `backend/intelligence/llm.py` (explainer). |
-| `backend/audit.py` | Dead ColdGuard module. Not needed for the demo. |
+| `backend/agent.py` | Retired prototype module. Superseded by `backend/intelligence/llm.py` (explainer). |
+| `backend/audit.py` | Retired prototype module. Not needed for the demo. |
 | `backend/detector.py` | Superseded by `backend/ingest/incidents.py` + `backend/intelligence/anomaly.py`. |
 | `backend/freshness.py` | Superseded by `backend/intelligence/features.py` + `spoilage.py`. |
 | `backend/planner.py` | Superseded by `backend/intelligence/optimization.py` + `decision.py`. |

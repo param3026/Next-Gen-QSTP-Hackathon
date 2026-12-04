@@ -1,4 +1,4 @@
-"""FastAPI application: REST + WebSocket for the cold-chain data platform.
+"""FastAPI application: REST + WebSocket for HISN | حصن — Gulf Food Resilience Platform.
 
 Startup: create the schema, load reference data, start the MQTT consumer and
 bind the event loop for thread-safe WebSocket fan-out.
@@ -11,6 +11,7 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -44,13 +45,27 @@ async def lifespan(_app: FastAPI):
         pipeline.load_reference()
     except Exception as exc:  # pragma: no cover
         log.warning("reference data unavailable (%s); is the database seeded?", exc)
-    pipeline.start()
+    simulator_task = None
+    stop = asyncio.Event()
+    if settings.embedded_sim and not ("mqtt_host" in settings.model_fields_set and settings.mqtt_host):
+        from .embedded_sim import EmbeddedSimulator
+        simulator = EmbeddedSimulator()
+        pipeline.embedded_control = simulator.control
+        simulator_task = asyncio.create_task(simulator.run(stop))
+    else:
+        pipeline.start()
     if settings.intelligence_enabled:
         intelligence_worker.start()
-    yield
-    if intelligence_worker.is_alive():
-        intelligence_worker.stop()
-    pipeline.stop()
+    try:
+        yield
+    finally:
+        if simulator_task is not None:
+            pipeline.embedded_control = None
+            stop.set()
+            await simulator_task
+        if intelligence_worker.is_alive():
+            intelligence_worker.stop()
+        pipeline.stop()
 
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
@@ -80,7 +95,7 @@ app.include_router(model.router)
 app.include_router(resilience.router)
 
 
-@app.get("/", tags=["meta"])
+@app.get("/api" if settings.static_dir else "/", tags=["meta"])
 def root() -> dict:
     return {
         "name": settings.app_name,
@@ -138,3 +153,20 @@ async def ws_live(socket: WebSocket) -> None:
         manager.disconnect(socket)
     except Exception:
         manager.disconnect(socket)
+
+
+if settings.static_dir:
+    static = StaticFiles(directory=settings.static_dir, html=True)
+    index = Path(settings.static_dir) / "index.html"
+    if not index.is_file():
+        raise RuntimeError(f"Build the React frontend before starting HISN: missing {index}")
+
+    @app.get("/ops", include_in_schema=False)
+    @app.get("/disruptions", include_in_schema=False)
+    @app.get("/fleet", include_in_schema=False)
+    @app.get("/impact", include_in_schema=False)
+    @app.get("/trucks/{truck_id}", include_in_schema=False)
+    def dashboard_page():
+        return FileResponse(index)
+
+    app.mount("/", static, name="dashboard")

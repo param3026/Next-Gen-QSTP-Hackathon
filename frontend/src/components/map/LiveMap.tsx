@@ -1,7 +1,9 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { animate } from 'animejs'
+import { useReduceMotion } from '../../hooks/useDashboardMotion'
 import type { TruckSummary } from '../../types'
 import { HYPERMARKETS, MAP_CENTER, MAP_ZOOM, PLACE_COLORS, PORTS, RISK_COLORS, SUPERMARKETS, WAREHOUSES } from './mapConfig'
 
@@ -17,10 +19,7 @@ function createVesselIcon(riskLevel: string, isActive: boolean) {
   const color = RISK_COLORS[riskLevel] ?? 'var(--color-text-secondary)'
   const dark = 'var(--color-on-accent)'
   const pulse = isActive
-    ? `<circle cx="24" cy="12" r="20" fill="${color}" opacity="0">
-         <animate attributeName="r" values="16;26;16" dur="2.5s" repeatCount="indefinite"/>
-         <animate attributeName="opacity" values="0.35;0;0.35" dur="2.5s" repeatCount="indefinite"/>
-       </circle>`
+    ? `<circle class="risk-pulse" cx="24" cy="12" r="20" fill="${color}" opacity="0.3"/>`
     : ''
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="28" viewBox="0 0 64 28">
     ${pulse}
@@ -49,10 +48,7 @@ function createTruckIcon(riskLevel: string, isActive: boolean) {
   const dark = 'var(--color-on-accent)'
 
   const pulse = isActive
-    ? `<circle cx="20" cy="12" r="18" fill="${color}" opacity="0">
-         <animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/>
-         <animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite"/>
-       </circle>`
+    ? `<circle class="risk-pulse" cx="20" cy="12" r="18" fill="${color}" opacity="0.3"/>`
     : ''
 
   // Side-view box truck: cargo box + cab + wheels
@@ -170,6 +166,52 @@ interface Props {
   onTruckClick: (id: string) => void
 }
 
+function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckClick: Props['onTruckClick'] }) {
+  const marker = useRef<L.Marker>(null)
+  const reduced = useReduceMotion()
+  const active = truck.activeIncident || truck.riskLevel === 'CRITICAL'
+  const icon = useMemo(() => truck.vehicleType === 'vessel'
+    ? createVesselIcon(truck.riskLevel, active)
+    : createTruckIcon(truck.riskLevel, active), [truck.vehicleType, truck.riskLevel, active])
+  useEffect(() => {
+    const halo = marker.current?.getElement()?.querySelector('.risk-pulse')
+    if (!halo || reduced) return
+    const pulse = animate(halo, { opacity: [0.55, 0.12], duration: 1000, alternate: true, loop: true, ease: 'inOutSine' })
+    return () => { pulse.revert() }
+  }, [icon, reduced])
+  return (
+        <Marker
+          ref={marker}
+          position={[truck.latitude!, truck.longitude!]}
+          icon={icon}
+          eventHandlers={{ click: () => onTruckClick(truck.id) }}
+        >
+          <Popup>
+            <div style={{ minWidth: 140 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                <span style={{ fontWeight: 700, fontSize: 13 }}>{truck.id}</span>
+                <span style={{ fontSize: 10, letterSpacing: '0.06em', fontWeight: 600, color: RISK_COLORS[truck.riskLevel] }}>
+                  {truck.riskLevel}
+                </span>
+              </div>
+              <div style={{ fontFamily: 'monospace', fontSize: 12, marginBottom: 2 }}>
+                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C · {truck.humidityPct ?? '—'}% RH
+              </div>
+              <div style={{ fontFamily: 'monospace', fontSize: 11, opacity: 0.7 }}>
+                {truck.speedKmh} km/h · Score {truck.riskScore}
+              </div>
+              <button
+                onClick={() => onTruckClick(truck.id)}
+                style={{ marginTop: 8, fontSize: 11, color: 'var(--color-primary)', letterSpacing: '0.04em', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                VIEW DETAILS →
+              </button>
+            </div>
+          </Popup>
+        </Marker>
+  )
+}
+
 export function LiveMap({ trucks, onTruckClick }: Props) {
   return (
     <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} className="h-full w-full" zoomControl={false}>
@@ -237,37 +279,7 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
 
       {/* ── Trucks — only render markers once GPS is known ────── */}
       {trucks.filter((t) => t.latitude != null && t.longitude != null).map((truck) => (
-        <Marker
-          key={truck.id}
-          position={[truck.latitude!, truck.longitude!]}
-          icon={truck.vehicleType === 'vessel'
-            ? createVesselIcon(truck.riskLevel, truck.activeIncident)
-            : createTruckIcon(truck.riskLevel, truck.activeIncident)}
-          eventHandlers={{ click: () => onTruckClick(truck.id) }}
-        >
-          <Popup>
-            <div style={{ minWidth: 140 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ fontWeight: 700, fontSize: 13 }}>{truck.id}</span>
-                <span style={{ fontSize: 10, letterSpacing: '0.06em', fontWeight: 600, color: RISK_COLORS[truck.riskLevel] }}>
-                  {truck.riskLevel}
-                </span>
-              </div>
-              <div style={{ fontFamily: 'monospace', fontSize: 12, marginBottom: 2 }}>
-                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C · {truck.humidityPct ?? '—'}% RH
-              </div>
-              <div style={{ fontFamily: 'monospace', fontSize: 11, opacity: 0.7 }}>
-                {truck.speedKmh} km/h · Score {truck.riskScore}
-              </div>
-              <button
-                onClick={() => onTruckClick(truck.id)}
-                style={{ marginTop: 8, fontSize: 11, color: 'var(--color-primary)', letterSpacing: '0.04em', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-              >
-                VIEW DETAILS →
-              </button>
-            </div>
-          </Popup>
-        </Marker>
+        <VehicleMarker key={truck.id} truck={truck} onTruckClick={onTruckClick} />
       ))}
     </MapContainer>
   )

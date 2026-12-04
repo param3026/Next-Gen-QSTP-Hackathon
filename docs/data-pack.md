@@ -16,7 +16,7 @@ See the [README](../README.md) for the project as a whole.
 | `data/dispatch_suggestions.csv` | Best and worst departure time per route (05:00–20:00) and freshness saved at loading | Computed from the heat data |
 | `scripts/places.py` | Place list, route list and the 12-truck fleet (TRK-07 = the real NodeMCU sensor) | — |
 | `scripts/build_data.py` | Rebuilds every data file | OSRM, OpenStreetMap (Overpass), Open-Meteo — all free, no account |
-| `simulator/sim.py` | 11 virtual trucks publishing over MQTT, with faults you can trigger | — |
+| `sensor-simulator/simulator.py` | Simulated fleet publishing over MQTT, with faults you can trigger | — |
 
 **Every data file has a `source` column or property**, so you always know whether a number is real or approximate.
 
@@ -30,45 +30,13 @@ python scripts/build_data.py --offline  # approximate data only
 
 Run it the day before the demo so the heat forecast covers demo day.
 
-## Step 2 — run the simulator
+## Run the HISN simulator
 
-```bash
-python simulator/sim.py --broker localhost --demo-speed 10   # needs Mosquitto running
-python simulator/sim.py --dry-run --ticks 3     # test without a broker
-```
+Run `make dev-sim` to publish fleet readings every three seconds on
+`coldchain/trucks/<truck_id>/telemetry`. Run `make dev-sim-dry` to inspect sample
+readings locally. The NodeMCU publishes its hardware payload every two seconds
+on `hisn/<truck_id>/telemetry`.
 
-Each truck publishes every 2 s to `coldguard/<truck_id>/telemetry`, in the same format as the NodeMCU plus position:
-
-```json
-{"truck_id":"TRK-01","ts":"2026-10-01T13:40:02Z","air_c":2.8,"hum_pct":88,"door_open":false,
- "lat":25.1876,"lon":51.4501,"route_id":"R2","product":"lettuce","qty_kg":1800,"src":"sim"}
-```
-
-The same seed (`--seed 7`) gives the same run every time.
-
-## Step 3 — trigger events (from the backend's demo panel, or by hand)
-
-```bash
-mosquitto_pub -t coldguard/control/TRK-03 -m '{"fault":"door","on":true}'         # door opens 20 s
-mosquitto_pub -t coldguard/control/TRK-03 -m '{"fault":"compressor","on":true}'   # cooling failure
-mosquitto_pub -t coldguard/control/TRK-03 -m '{"fault":"compressor","on":false}'  # cooling restored
-mosquitto_pub -t coldguard/control/TRK-03 -m '{"fault":"sensor","on":true}'       # sensor fault (-127)
-mosquitto_pub -t coldguard/control/TRK-07 -m '{"backup":true}'                    # simulator replaces the real sensor
-mosquitto_pub -t coldguard/control/all    -m '{"reset":true}'                     # reset every truck
-```
-
-What the judges will see on a simulated truck (tested):
-
-| Event | Behaviour |
-| --- | --- |
-| Normal | Holds about 0.5 °C above the product's ideal temperature |
-| Defrost cycle | Small bump of about 1.5 °C every 10–20 min, recovers by itself |
-| Door opening | Rises about 6 °C over 20 s with `door_open: true`, then recovers |
-| Compressor failure | Warms toward outside air: about 8 °C after 10 s, 16 °C after 30 s |
-| Cooling restored | Back near the setpoint within about 90 s |
-
-## Notes
-
-- Place coordinates are area-level approximations until you run the fetch. Do not present them as exact addresses.
-- Heat and freshness numbers without the fetch are **synthetic**; say so if you show them.
-- TRK-07 is skipped by the simulator unless backup mode is on, so the real sensor and the simulator never both publish as TRK-07.
+Use the OPS simulation controls to apply a scenario to a truck. From the
+command line, `make scenario TRUCK=T102 SCENARIO=REFRIGERATION_FAILURE`
+applies a refrigeration failure and `make reset` restores normal operation.

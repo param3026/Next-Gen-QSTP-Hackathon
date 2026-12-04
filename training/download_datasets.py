@@ -1,4 +1,4 @@
-"""Download open-source training datasets for the GCC Food Resilience model.
+"""Download open-source training datasets for the HISN model.
 
 STAGE 2 ONLY — Run on the RTX 5060/5070 laptop, NOT on the demo machine.
 
@@ -69,7 +69,7 @@ def download_imf_portwatch(output_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Download GCC Food Resilience training datasets")
+    parser = argparse.ArgumentParser(description="Download HISN training datasets")
     parser.add_argument("--output", default="data/training", help="Output directory")
     args = parser.parse_args()
 

@@ -3,7 +3,7 @@
 Output keys are snake_case and match the ``sensor_readings`` columns; the
 API layer turns them back into the camelCase wire contract.
 
-Handles two topic schemas:
+HISN hardware publishes to hisn/+/telemetry. Supported payload schemas:
   - Standard: coldchain/trucks/+/telemetry  (camelCase, simulator + firmware v2)
   - Legacy:   coldguard/+/telemetry         (NodeMCU TRK-07: air_c, hum_pct, etc.)
 
@@ -25,7 +25,7 @@ def _is_fault(value: float | None) -> bool:
 
 
 def normalize_legacy(raw: dict, truck_id: str) -> dict:
-    """Normalize a coldguard/+/telemetry payload (NodeMCU TRK-07 format).
+    """Normalize a hardware telemetry payload (NodeMCU TRK-07 format).
 
     Field mapping: air_c→temperatureC, hum_pct→humidityPct, lid→doorOpen.
     Sensor faults (-127 or missing) set sensor_status=SENSOR_FAULT.

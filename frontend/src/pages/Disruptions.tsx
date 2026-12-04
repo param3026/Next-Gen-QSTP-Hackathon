@@ -1,3 +1,5 @@
+import { AnimatedNumber } from '../components/common/AnimatedNumber'
+import { useCardStagger, useReduceMotion } from '../hooks/useDashboardMotion'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import ProvenanceBadge from '../design/ProvenanceBadge'
@@ -109,11 +111,11 @@ function DisruptionCard({ event, selected, onClick }: {
       <div style={{ display: 'flex', gap: 12 }}>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
           <span style={{ color: 'var(--color-text-secondary)' }}>P50 </span>
-          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{event.p50DelayHours}h</span>
+          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}><AnimatedNumber value={event.p50DelayHours} decimals={2} />h</span>
         </span>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
           <span style={{ color: 'var(--color-text-secondary)' }}>P90 </span>
-          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{event.p90DelayHours}h</span>
+          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}><AnimatedNumber value={event.p90DelayHours} decimals={2} />h</span>
         </span>
         <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
           {Math.round(event.confidence * 100)}% conf.
@@ -265,14 +267,14 @@ function HITLDrawer({ event }: { event: DisruptionEvent }) {
           {sectionHead('Delay uncertainty band')}
           <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
             {[
-              { lbl: 'P50 delay', val: `${event.p50DelayHours}h` },
-              { lbl: 'P90 delay', val: `${event.p90DelayHours}h` },
-              ...(result?.daysOfCover != null ? [{ lbl: 'Days of cover', val: `${result.daysOfCover}d` }] : []),
-            ].map(({ lbl, val }) => (
+              { lbl: 'P50 delay', val: event.p50DelayHours, unit: 'h' },
+              { lbl: 'P90 delay', val: event.p90DelayHours, unit: 'h' },
+              ...(result?.daysOfCover != null ? [{ lbl: 'Days of cover', val: result.daysOfCover, unit: 'd' }] : []),
+            ].map(({ lbl, val, unit }) => (
               <div key={lbl}>
                 <div style={{ fontFamily: 'var(--font-sans)', fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 3 }}>{lbl}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: 'var(--color-text-primary)' }}>{val}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: 'var(--color-text-primary)' }}><AnimatedNumber value={val} decimals={2} />{unit}</span>
                   <ProvenanceBadge kind="predicted" />
                 </div>
               </div>
@@ -333,8 +335,8 @@ function HITLDrawer({ event }: { event: DisruptionEvent }) {
               {sectionHead('Expected outcome')}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
                 {[
-                  { label: 'Food saved', value: `${selected.food_saved_kg.toLocaleString()} kg`, color: 'var(--color-risk-low)' },
-                  { label: 'DoC gained',  value: `+${selected.days_of_cover_gained}d`,           color: 'var(--color-primary)' },
+                  { label: 'Food saved', value: <><AnimatedNumber value={selected.food_saved_kg} /> kg</>, color: 'var(--color-risk-low)' },
+                  { label: 'DoC gained',  value: <>+<AnimatedNumber value={selected.days_of_cover_gained} decimals={2} />d</>,           color: 'var(--color-primary)' },
                   { label: 'Cost (QAR)',  value: selected.cost_qar.toLocaleString(),              color: 'var(--color-text-primary)' },
                 ].map(item => (
                   <div key={item.label} style={{ background: 'var(--color-surface)', borderRadius: 6, border: '1px solid var(--color-border)', padding: '9px 11px' }}>
@@ -553,6 +555,8 @@ export function Disruptions() {
   const [showIngest, setShowIngest] = useState(false)
 
   const disruptions = data?.disruptions ?? []
+  const reduced = useReduceMotion()
+  const cards = useCardStagger(disruptions.map(event => event.eventId).join())
   const selectedEvent = disruptions.find(e => e.eventId === selectedId) ?? null
 
   return (
@@ -582,7 +586,7 @@ export function Disruptions() {
               <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', margin: 0 }}>Click "+ Ingest alert" to inject a demo event</p>
             </div>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div ref={cards} style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
             {disruptions.map(event => (
               <DisruptionCard
                 key={event.eventId}
@@ -605,10 +609,10 @@ export function Disruptions() {
             {selectedEvent ? (
               <motion.div
                 key={selectedEvent.eventId}
-                initial={{ opacity: 0, x: 16 }}
+                initial={reduced ? false : { opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16 }}
+                exit={reduced ? { opacity: 1 } : { opacity: 0, x: 8 }}
+                transition={reduced ? { duration: 0 } : { type: 'spring', duration: 0.18, bounce: 0.08 }}
                 style={{ height: '100%' }}
               >
                 <HITLDrawer event={selectedEvent} />
@@ -616,7 +620,8 @@ export function Disruptions() {
             ) : (
               <motion.div
                 key="empty"
-                initial={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.12 }}
+                initial={reduced ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 style={{ display: 'flex', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}
               >

@@ -1,6 +1,6 @@
-# When ColdGuard decides, and when it asks
+# When HISN decides, and when it asks
 
-ColdGuard never acts on its own: a person approves every action. But there is a
+HISN never acts on its own: a person approves every action. But there is a
 difference between *"here is the answer, please confirm it"* and *"this one is
 not mine to call"*. Collapsing the two is how automated systems teach people to
 click Approve without reading. This document is the line between them.
@@ -116,17 +116,11 @@ product table and the thresholds, both of which are data.
 
 ## Tuning
 
-Everything in this document is a number in `backend/config.py`, overridable with
-a `COLDGUARD_*` environment variable:
+The backend reads the following review thresholds from its environment.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `REVIEW_MARGIN_QAR` | 1500 | Two different actions closer than this are a tie |
-| `REVIEW_VALUE_QAR` | 15000 | Above this, an irreversible action always goes to a person |
-| `REROUTE_MIN_GAIN_QAR` | 500 | How much better than "continue" an option must be |
-| `HOLD_PENALTY_FRACTION` | 0.15 | What a missed delivery slot costs |
-| `MARKDOWN_FRACTION` | 0.5 | The discount on a same-day sale |
-| `DONATION_VALUE_FRACTION` | 0.3 | Value recovered by donating |
+| `CC_REVIEW_MARGIN_QAR` | 1500 | Cost margin for escalating closely ranked actions |
+| `CC_REVIEW_VALUE_QAR` | 15000 | Value threshold for escalating an irreversible action |
 
-They are demo figures. Calibrate them with real contracts before anyone relies
-on the output.
+These are demo thresholds. Calibrate them with real contracts before operational use.

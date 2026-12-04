@@ -1,4 +1,4 @@
-"""Build every data file the ColdGuard demo needs.
+"""Build every data file the HISN demo needs.
 
     python scripts/build_data.py            # try real open data, fall back offline
     python scripts/build_data.py --offline  # approximate data only, no internet
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from places import PLACES, ROUTES  # noqa: E402
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
-UA = {"User-Agent": "ColdGuard-hackathon-demo/1.0"}
+UA = {"User-Agent": "HISN-hackathon-demo/1.0"}
 AVG_SPEED_KMH = 60          # used when routing is offline
 LOADING_WAIT_H = 0.5        # typical dock / loading exposure per trip
 CARGO_SETPOINT_C = 2.0

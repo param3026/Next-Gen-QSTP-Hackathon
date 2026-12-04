@@ -1,4 +1,4 @@
-# GCC Food Resilience Intelligence Platform — User Guide
+# HISN | حصن — Gulf Food Resilience Platform — User Guide
 
 ## What This Platform Does (The Big Picture)
 
@@ -16,20 +16,14 @@ It detects disruptions early, calculates how much food is at risk, suggests resp
 
 ## The Left Sidebar — Navigation
 
-| Icon | Label | What it is |
-|------|-------|------------|
-| ◈ | **OPS** | Command Center — the main dashboard, your first screen |
-| ⬡ | **FLEET** | Fleet & Vessels — list of all trucks and container ships |
-| ⚡ | **SHOCK** | Supply Shock Response — the disruption alert and approval system |
-| ◉ | **ALERT** | Incidents — real-time sensor alarms (temperature breach, door open, etc.) |
-| ▶ | **SIM** | Simulation — run a "what if" scenario on any truck |
-| ◫ | **MODEL** | Mathematical Model — see the raw physics calculations in detail |
-| ◎ | **OPT** | Optimization — find the cheapest/safest warehouse to reroute cargo |
-| ▤ | **LOSS** | Food-Loss Analytics — how much food has been saved or lost over time |
-| ▦ | **INV** | Inventory — what's in each warehouse and store |
-| ⇄ | **CMP** | Scenario Comparison — compare two scenarios side by side |
-| ▧ | **MAP** | Fleet Map — full-screen map of all vehicles and locations |
-| ☾/☀ | **DARK/LIGHT** | Switch between dark and light theme |
+| Tab | What to use it for |
+|---|---|
+| **OPS** | Monitor the live map and incidents, and trigger truck scenarios. |
+| **SHOCK** | Compare disruption responses and record an operator decision. |
+| **FLEET** | Select a truck or vessel and inspect its condition. |
+| **IMPACT** | Review estimated food savings, inventory risk and incident history. |
+
+Use **DARK/LIGHT** at the bottom of the sidebar to switch themes.
 
 ---
 
@@ -132,136 +126,10 @@ Each card shows:
 
 ---
 
-### ◉ ALERT — Incidents
+### IMPACT — Impact & History
 
-**What it does:** Real-time alarm log from the vehicle sensors.
-
-**Types of incidents:**
-- **Temperature Excursion** — cargo temperature went above the safe maximum (e.g. chicken above 4°C)
-- **Refrigeration Failure** — the cooling unit switched off
-- **Door Left Open** — cargo door was open for more than 15 seconds while moving
-- **G-Force Shock** — the truck hit a bump or braked hard (risk of product damage)
-- **Traffic Delay** — truck has been stationary too long, extending the journey time
-
-Each incident shows: which truck, severity, current status (OPEN or RESOLVED), and when it started.
-
----
-
-### ▶ SIM — Simulation
-
-**What it does:** Run a controlled "what if" scenario to see how the system responds.
-
-**How to use:**
-1. Pick a truck from the dropdown
-2. Pick a scenario (Temperature Excursion, Refrigeration Failure, etc.)
-3. Click **START SIM** (or use the Simulation Control panel on the OPS page)
-4. Watch the temperature charts update live
-5. Click **STOP SIM** to end
-
-**What it tests:** The simulation drives fake sensor readings through the real ingestion pipeline — the same validation, normalization, risk scoring, and incident rules that run in production. It's the fastest way to show judges how the system responds to a cold-chain failure.
-
----
-
-### ◫ MODEL — Mathematical Model
-
-**What it does:** Shows the underlying physics calculations for a selected truck's cargo.
-
-**Key numbers explained:**
-- **Current Temperature** — live reading from the sensor (°C). Labelled MEASURED.
-- **Thermal Exposure** — total °C·minutes the cargo has spent above safe temperature. The higher this number, the more microbial growth has occurred. Labelled CALCULATED.
-- **Deterioration Fraction** — what percentage of the cargo's total shelf life has been consumed (0% = fresh, 100% = spoiled). Uses the **Arrhenius equation** (standard food science formula). Labelled CALCULATED.
-- **Remaining Shelf Life** — hours left before the product is unsafe to sell. Labelled CALCULATED.
-- **Spoilage Probability** — the system's estimate of the chance this batch is already spoiled. Labelled CALCULATED.
-- **OpenDecider System-1 Read** — a typed AI decision (not text generation) that corroborates the math. Labelled PREDICTED. It never overrides the numbers.
-
-**The Arrhenius formula** (what the system uses):
-```
-k(T) = k_ref × exp( Ea/R × (1/T_ideal − 1/T_actual) )
-```
-Where k = deterioration rate, Ea = activation energy (product-specific), R = gas constant, T = temperature in Kelvin.
-
----
-
-### ◎ OPT — Optimization
-
-**What it does:** Finds the best warehouse to send a truck's cargo to, minimising total cost.
-
-**What it minimises:**
-```
-Total Cost = Transport Cost + Food Loss Cost + Delay Cost
-```
-
-**Candidates table** — shows all warehouses with:
-- Distance and ETA
-- Whether the temperature envelope matches the product's safe range
-- Whether there's enough capacity for the cargo
-- Expected loss % if routed there
-- Total objective value (lower = better)
-
-**Feasibility checks:**
-- ETA must be ≤ remaining shelf life
-- Warehouse temperature must match product requirements
-- Warehouse must have enough available capacity
-
-The lowest-cost feasible option is highlighted as the recommendation (OPTIMIZED).
-
----
-
-### ▤ LOSS — Food-Loss Analytics
-
-**What it does:** Shows historical food loss and prevention data over the last 14 days.
-
-**Key metrics:**
-- **Total Food Lost** — kg of food that spoiled and was disposed of
-- **Total Food Saved** — kg that the platform's interventions prevented from spoiling
-- **Loss Rate %** — lost ÷ total as a percentage
-- **CO₂e Avoided** — the carbon equivalent saved by not wasting food (2.5 kg CO₂e per kg food, FAO 2013 figure). Labelled CALCULATED.
-
-**Charts:**
-- Loss over time by day
-- Breakdown by truck, product type, and cause
-
----
-
-### ▦ INV — Inventory
-
-**What it does:** Shows current stock levels across all warehouses and stores.
-
-**Columns:**
-- **Location** — which warehouse or store
-- **Product** — what type of food
-- **Quantity** — kg in stock
-- **Status** — in_stock, low, or depleted
-- **Spoilage Risk** — the system's calculated risk that this inventory will spoil before it's sold
-- **Expiry** — when the batch expires
-
-Useful for seeing if releasing reserves (from the SHOCK page) is feasible.
-
----
-
-### ⇄ CMP — Scenario Comparison
-
-**What it does:** Side-by-side comparison of two scenarios — what happens *without* intervention vs *with* the optimized response.
-
-Shows:
-- Food loss % without intervention
-- Food loss % with optimization applied
-- How much the platform improved the outcome
-
----
-
-### ▧ MAP — Fleet Map
-
-**What it does:** Full-screen interactive map of all vehicles and locations in Qatar.
-
-**Features:**
-- Truck markers pulse when they have an active incident
-- Warehouse markers show capacity
-- Clicking any marker opens a popup with live readings
-- Filtering by risk level (top bar)
-- Automatically fits to show all active vehicles
-
----
+Open IMPACT to review food-loss estimates, inventory batches and resolved incidents.
+Use the severity filter to narrow the incident history.
 
 ## Vehicle Detail Page
 
@@ -375,7 +243,7 @@ T102 is the critical "first mile" truck — it collects cargo directly from Hama
 
 ## Running the Demo (Step by Step)
 
-1. **Open** `localhost:5176` in your browser
+1. Open the local frontend address and select **Open HISN Dashboard**
 2. **OPS page** shows the map with vessels at Hamad Port and warehouses in Doha
 3. **Click SHOCK** in the sidebar → see the 4 disruption events
 4. **Click EVT-003** (WH01 Power Outage, severity 88) → the HITL drawer opens

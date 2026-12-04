@@ -1,1 +1,1 @@
-"""Thermal Trace backend package."""
+"""HISN backend package."""

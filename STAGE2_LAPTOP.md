@@ -1,5 +1,5 @@
 # Stage 2 — RTX 5060 Laptop Setup & Training Guide
-## GCC Food Resilience Intelligence Platform
+## HISN | حصن — Gulf Food Resilience Platform
 
 This file is the complete handoff for the **32 GB RAM + NVIDIA RTX 5060/5070** machine.
 Run every command in order. Do not skip sections.

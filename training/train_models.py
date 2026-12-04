@@ -1,4 +1,4 @@
-"""Train and calibrate the GCC Food Resilience ML models.
+"""Train and calibrate the HISN ML models.
 
 STAGE 2 ONLY — Run on the RTX 5060/5070 laptop with 32 GB RAM.
 Do NOT run on the demo machine.
@@ -75,7 +75,7 @@ def finetune_opendecider(data_dir: Path, output_dir: Path) -> None:
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train GCC Food Resilience ML models (Stage 2)")
+    parser = argparse.ArgumentParser(description="Train HISN ML models (Stage 2)")
     parser.add_argument("--data", default="data/training", help="Training data directory")
     parser.add_argument("--output", default="models", help="Output directory for trained models")
     args = parser.parse_args()

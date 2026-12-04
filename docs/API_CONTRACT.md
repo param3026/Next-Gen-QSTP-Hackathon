@@ -1,4 +1,4 @@
-# API Contract — Thermal Trace
+# API Contract — HISN | حصن — Gulf Food Resilience Platform
 
 > Single source of truth for every wire shape. Domain objects and their types
 > live in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md). In the JSON examples below,

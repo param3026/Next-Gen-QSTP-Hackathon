@@ -19,7 +19,7 @@ export default function Nav() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="#top" aria-label={`${brand.name} حصن — back to top`} className="text-white">
+        <a href="#top" aria-label={`${brand.name} | ${brand.nameAr} — back to top`} className="text-white">
           <Logo size={28} />
         </a>
         <ul className="hidden items-center gap-7 text-sm text-text-secondary md:flex">

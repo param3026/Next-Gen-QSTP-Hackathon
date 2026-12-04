@@ -1,6 +1,6 @@
 ---
 version: 2.0.0
-name: GCC Food Resilience Command Center
+name: HISN | حصن — Gulf Food Resilience Platform
 description: >
   Daylight-first, high-contrast operational design system replacing the legacy
   dark cyan-on-navy theme (#0c1825 / #00c8e0). Built for rapid crisis triage,

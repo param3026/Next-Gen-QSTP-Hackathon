@@ -1,7 +1,7 @@
 # Resources & Sources
 
 All external resources, datasets, APIs, models, and libraries used in the
-**GCC Food Resilience Intelligence Platform** (QSTP Hackathon — Track 01:
+**HISN | حصن — Gulf Food Resilience Platform** (QSTP Hackathon — Track 01:
 Food Security & Supply Resilience).
 
 ---
@@ -116,7 +116,7 @@ All datasets are open-source / openly licensed. Download only on the
 
 | Project | URL | Notes |
 |---|---|---|
-| **Thermal Trace** (previous hackathon) | This repository (`main` branch history) | The cold-chain logistics base this platform was built on top of |
+| **Earlier cold-chain prototype** | This repository (`main` branch history) | The cold-chain logistics base this platform was built on top of |
 | Reboot-The-Earth Cold Chain Logistics | Private repo (same team) | Original person-split architecture; `legacy/` folder contains historical code |
 
 ---

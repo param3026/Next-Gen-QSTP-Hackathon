@@ -1,3 +1,4 @@
+import { useReduceMotion } from '../../hooks/useDashboardMotion'
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { TelemetryPoint } from '../../types'
 
@@ -9,6 +10,7 @@ function fmt(ts: string) {
 // backend regardless of simulator tick rate (was hard-coded to 5 s, simulator
 // sends every 3 s — this fixes that mismatch).
 export function ThermalExposureChart({ data, safeMaxTempC = 4, fill }: { data: TelemetryPoint[]; safeMaxTempC?: number; fill?: boolean }) {
+  const reduced = useReduceMotion()
   let cumulative = 0
   const chartData = data.map((p, i) => {
     const prevTs = i > 0 ? new Date(data[i - 1].timestamp).getTime() : new Date(p.timestamp).getTime()
@@ -32,7 +34,7 @@ export function ThermalExposureChart({ data, safeMaxTempC = 4, fill }: { data: T
         <YAxis tick={{ fill: 'var(--color-text-secondary)', fontSize: 9, fontFamily: 'var(--font-mono)' }} tickLine={false} axisLine={false} width={36} />
         <Tooltip contentStyle={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderRadius: 4, fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)' }} formatter={(v) => [Number(v).toFixed(3), '°C·h exposure']} labelStyle={{ color: 'var(--color-text-secondary)' }} />
         <ReferenceLine y={35} stroke="var(--color-risk-critical)" strokeDasharray="4 3" strokeWidth={1.5} label={{ value: 'THRESHOLD', fill: 'var(--color-risk-critical)', fontSize: 8, position: 'right' }} />
-        <Area type="monotone" dataKey="exposure" stroke="var(--color-risk-high)" strokeWidth={2.5} fill="url(#expGrad)" dot={false} isAnimationActive animationDuration={1600} animationEasing="ease-out" />
+        <Area type="monotone" dataKey="exposure" stroke="var(--color-risk-high)" strokeWidth={2.5} fill="url(#expGrad)" dot={false} isAnimationActive={!reduced} animationDuration={650} animationEasing="ease-out" />
       </AreaChart>
     </ResponsiveContainer>
   )

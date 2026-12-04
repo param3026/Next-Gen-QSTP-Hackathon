@@ -1,6 +1,6 @@
 # CLAUDE.md — repository guide
 
-AI-powered cold-chain management & food-loss prevention system. Read
+HISN | حصن — Gulf Food Resilience Platform. Read
 [ARCHITECTURE.md](ARCHITECTURE.md) first; it is the single source of truth for
 the system shape. Wire shapes live in [docs/API_CONTRACT.md](docs/API_CONTRACT.md),
 objects in [docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md), and the full
