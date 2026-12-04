@@ -43,7 +43,7 @@ function DocCard({
   return (
     <div
       data-from={from}
-      className={`doc-card w-full max-w-sm rounded-md border border-border/80 bg-base/90 p-4 shadow-[0_24px_60px_-28px_rgba(0,200,224,0.55)] ${className}`}
+      className={`doc-card w-full max-w-sm rounded-md border border-border/80 bg-base/90 p-4 shadow-[0_24px_60px_-28px_rgba(47,228,202,0.45)] ${className}`}
       style={{ '--d': `${delay}ms` } as CSSProperties}
     >
       <div className="mb-3 flex items-center justify-between gap-3 border-b border-border/60 pb-2.5">
@@ -272,13 +272,13 @@ export default function Journey() {
         {/* Shade behind whichever side the words are on. */}
         <div
           aria-hidden
-          className={`absolute inset-0 bg-[linear-gradient(90deg,rgba(12,24,37,0.92)_0%,rgba(12,24,37,0.6)_42%,rgba(12,24,37,0.1)_75%)] transition-opacity duration-700 ${current.side === 'left' ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-[linear-gradient(90deg,rgba(13,26,32,0.92)_0%,rgba(13,26,32,0.6)_42%,rgba(13,26,32,0.1)_75%)] transition-opacity duration-700 ${current.side === 'left' ? 'opacity-100' : 'opacity-0'}`}
         />
         <div
           aria-hidden
-          className={`absolute inset-0 bg-[linear-gradient(270deg,rgba(12,24,37,0.92)_0%,rgba(12,24,37,0.6)_42%,rgba(12,24,37,0.1)_75%)] transition-opacity duration-700 ${current.side === 'right' ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-[linear-gradient(270deg,rgba(13,26,32,0.92)_0%,rgba(13,26,32,0.6)_42%,rgba(13,26,32,0.1)_75%)] transition-opacity duration-700 ${current.side === 'right' ? 'opacity-100' : 'opacity-0'}`}
         />
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,24,37,0.7)_0%,transparent_22%,transparent_55%,rgba(12,24,37,0.9)_100%)] lg:bg-[linear-gradient(180deg,rgba(12,24,37,0.6)_0%,transparent_20%,transparent_80%,rgba(12,24,37,0.7)_100%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,26,32,0.7)_0%,transparent_22%,transparent_55%,rgba(13,26,32,0.9)_100%)] lg:bg-[linear-gradient(180deg,rgba(13,26,32,0.6)_0%,transparent_20%,transparent_80%,rgba(13,26,32,0.7)_100%)]" />
 
         {/* HUD: scene counter and footage provenance. */}
         <div className="absolute inset-x-0 top-20 z-10 mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 sm:top-24 sm:px-8">

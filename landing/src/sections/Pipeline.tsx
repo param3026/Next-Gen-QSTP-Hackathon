@@ -5,7 +5,7 @@ import { pipeline } from '@/content/copy'
 
 export default function Pipeline() {
   return (
-    <section id="how" className="border-y border-border/50 bg-[#0a1520]">
+    <section id="how" className="border-y border-border/50 bg-[#091419]">
       <div className="mx-auto max-w-[1400px] px-5 py-24 sm:px-8 sm:py-32">
         <SectionHeader eyebrow={pipeline.eyebrow} title={pipeline.title} from="right" />
 

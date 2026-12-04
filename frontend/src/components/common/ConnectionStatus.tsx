@@ -5,15 +5,31 @@ interface Props {
 
 export function ConnectionStatus({ connected, lastEventTime }: Props) {
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className={`w-2 h-2 rounded-full ${connected ? 'bg-risk-low animate-pulse' : 'bg-text-secondary'}`}
-      />
-      <span className="text-[11px] tracking-[0.06em] uppercase font-medium text-text-secondary">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{
+        display: 'inline-block',
+        width: 7, height: 7, borderRadius: '50%',
+        background: connected ? 'var(--color-risk-low)' : 'var(--color-text-secondary)',
+        animation: connected ? 'live-pulse 2s ease-in-out infinite' : 'none',
+        flexShrink: 0,
+      }} />
+      <span style={{
+        fontFamily: 'var(--font-display)',
+        fontSize: 11,
+        fontWeight: 600,
+        letterSpacing: '0.07em',
+        textTransform: 'uppercase',
+        color: connected ? 'var(--color-risk-low)' : 'var(--color-text-secondary)',
+      }}>
         {connected ? 'LIVE' : 'OFFLINE'}
       </span>
       {lastEventTime && connected && (
-        <span className="text-[11px] font-mono text-text-secondary opacity-60">
+        <span style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: 10,
+          color: 'var(--color-text-secondary)',
+          opacity: 0.6,
+        }}>
           {new Date(lastEventTime).toLocaleTimeString()}
         </span>
       )}

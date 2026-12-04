@@ -1,50 +1,57 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { RiskBadge } from '../components/common/RiskBadge'
 import { PageHeader } from '../components/layout/PageHeader'
+import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { GpsTrajectoryChart } from '../components/charts/GpsTrajectoryChart'
 import { HumidityChart } from '../components/charts/HumidityChart'
 import { ThermalExposureChart } from '../components/charts/ThermalExposureChart'
 import { TemperatureChart } from '../components/charts/TemperatureChart'
 import { useTelemetry } from '../hooks/useTelemetry'
 import { useTruckDetail } from '../hooks/useTruckDetail'
+import { ArrowLeftIcon, ThermometerIcon, DropletIcon, SpeedIcon, DoorIcon, RefrigeratorIcon, ShieldCheckIcon } from '../components/icons'
 
-const S = {
-  panel: {
-    background: 'var(--color-surface)',
-    border: '1px solid var(--color-border)',
-    borderRadius: 4,
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column' as const,
-  },
-  panelHead: {
-    padding: '6px 12px',
-    borderBottom: '1px solid var(--color-border)',
-    flexShrink: 0,
-    fontSize: 11,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase' as const,
-    fontWeight: 500,
-    color: 'var(--color-text-secondary)',
-  },
-  row: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    padding: '5px 0',
-    borderBottom: '1px solid color-mix(in srgb, var(--color-border) 40%, transparent)',
-    fontSize: 11,
-  },
-  label: { letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: 'var(--color-text-secondary)', fontSize: 10 },
-  val:   { fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)', fontSize: 12 },
+const card: React.CSSProperties = {
+  background: 'var(--color-surface)',
+  border: '1px solid var(--color-border)',
+  borderRadius: 6,
+  overflow: 'hidden',
+  display: 'flex',
+  flexDirection: 'column',
 }
 
-function Row({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
+const cardHead: React.CSSProperties = {
+  padding: '8px 14px',
+  borderBottom: '1px solid var(--color-border)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexShrink: 0,
+}
+
+function CardLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={S.row}>
-      <span style={S.label}>{label}</span>
-      <span style={{ ...S.val, ...(danger ? { color: 'var(--color-risk-critical)', fontWeight: 600 } : {}) }}>{value}</span>
+    <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+      {children}
+    </span>
+  )
+}
+
+function DataRow({ icon, label, value, valueColor }: {
+  icon?: React.ReactNode; label: string; value: string; valueColor?: string
+}) {
+  return (
+    <div style={{
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      padding: '6px 0',
+      borderBottom: '1px solid var(--color-border)',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {icon && <span style={{ color: 'var(--color-text-secondary)', display: 'flex' }}>{icon}</span>}
+        <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)' }}>{label}</span>
+      </div>
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, color: valueColor ?? 'var(--color-text-primary)' }}>
+        {value}
+      </span>
     </div>
   )
 }
@@ -55,189 +62,197 @@ export function TruckDetail() {
   const { data: telemetry = [] } = useTelemetry(id)
   const [showReasoning, setShowReasoning] = useState(false)
 
-  if (!data) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--color-text-secondary)', fontSize: 12 }}>
-      Loading…
-    </div>
-  )
+  if (!data) {
+    return <LoadingSpinner size={48} label="Loading truck data…" fullPage />
+  }
 
   const { truck, batch, prediction, recommendation } = data
-  const riskCol =
+  const riskColor =
     prediction.riskLevel === 'CRITICAL' ? 'var(--color-risk-critical)' :
     prediction.riskLevel === 'HIGH'     ? 'var(--color-risk-high)' :
-    prediction.riskLevel === 'MEDIUM'   ? 'var(--color-risk-medium)' : 'var(--color-risk-low)'
+    prediction.riskLevel === 'MEDIUM'   ? 'var(--color-risk-medium)' :
+                                          'var(--color-risk-low)'
+  const tempPct = Math.min(100, Math.max(0, ((truck.temperatureC ?? 0) / 14) * 100))
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--color-base)' }}>
 
       {/* Header */}
       <PageHeader
-        title={`Truck ${truck.id}`}
+        title={truck.id}
         leading={
-          <Link to="/fleet" className="text-[11px] font-medium tracking-[0.06em] text-text-secondary no-underline transition-colors hover:text-primary">← FLEET</Link>
+          <Link to="/fleet" style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', textDecoration: 'none' }}>
+            <ArrowLeftIcon size={13} />
+            Fleet
+          </Link>
         }
         meta={
-          <>
-            <RiskBadge level={prediction.riskLevel} score={prediction.riskScore} />
-            {truck.doorOpen      && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-risk-critical)', letterSpacing: '0.06em' }}>● DOOR OPEN</span>}
-            {!truck.refrigerationOn && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-risk-critical)', letterSpacing: '0.06em' }}>● REFRIG OFF</span>}
-          </>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{
+              display: 'inline-flex', alignItems: 'center', gap: 5,
+              padding: '3px 9px', borderRadius: 4,
+              background: 'var(--color-elevated)',
+              fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600,
+              color: riskColor,
+            }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: riskColor, flexShrink: 0 }} />
+              {prediction.riskLevel} · {prediction.riskScore}
+            </span>
+            {truck.doorOpen && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)' }}>
+                Door open
+              </span>
+            )}
+            {!truck.refrigerationOn && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)' }}>
+                Refrig off
+              </span>
+            )}
+          </div>
         }
       />
 
-      {/* Body — full-width grid, NO outer scroll */}
+      {/* Body */}
       <div style={{
-        flex: 1, minHeight: 0, width: '100%',
-        display: 'grid',
-        gridTemplateColumns: '260px minmax(0,1fr)',
-        gap: 8, padding: '8px 16px 8px 16px',
+        flex: 1, minHeight: 0, display: 'grid',
+        gridTemplateColumns: '256px minmax(0,1fr)',
+        gap: 8, padding: '10px 16px',
         overflow: 'hidden',
       }}>
 
-        {/* ── Left column (scrollable internally) */}
-        <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 2 }}>
+        {/* Left column */}
+        <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
 
-          {/* Product */}
-          <div style={S.panel}>
-            <div style={S.panelHead}>Product</div>
-            <div style={{ padding: '10px 12px' }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 4 }}>{batch.product}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)' }}>{batch.id} · {batch.quantityKg} kg</div>
+          {/* Cargo */}
+          <div style={card}>
+            <div style={cardHead}>
+              <CardLabel>Cargo</CardLabel>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-primary)' }}>{batch.id}</span>
+            </div>
+            <div style={{ padding: '11px 14px' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 3 }}>
+                {batch.product}
+              </div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)' }}>
+                {batch.quantityKg} kg · {batch.safeMinTempC}°C – {batch.safeMaxTempC}°C
+              </div>
             </div>
           </div>
 
-          {/* Hero temp */}
-          <div style={S.panel}>
-            <div style={S.panelHead}>Live Temperature</div>
-            <div style={{ padding: '10px 12px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 42, fontWeight: 600, lineHeight: 1, color: riskCol, animation: 'count-up 0.6s ease-out both' }}>
-                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C
-              </div>
-              <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)', marginTop: 6 }}>
-                Safe: {batch.safeMinTempC}°C – {batch.safeMaxTempC}°C
+          {/* Live temperature */}
+          <div style={card}>
+            <div style={cardHead}>
+              <CardLabel>Live temperature</CardLabel>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>MEASURED</span>
+            </div>
+            <div style={{ padding: '12px 14px' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 42, fontWeight: 700, lineHeight: 1, color: riskColor }}>
+                {truck.temperatureC != null ? `${truck.temperatureC.toFixed(1)}°C` : '—'}
               </div>
               {truck.temperatureC != null && truck.temperatureC > batch.safeMaxTempC && (
-                <div style={{ marginTop: 4, fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)', letterSpacing: '0.04em' }}>
-                  +{(truck.temperatureC - batch.safeMaxTempC).toFixed(1)}°C ABOVE SAFE MAX
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)', marginTop: 4 }}>
+                  +{(truck.temperatureC - batch.safeMaxTempC).toFixed(1)}°C above safe max
                 </div>
               )}
-              {/* Thermometer bar */}
-              <div style={{ marginTop: 8, height: 4, background: 'var(--color-elevated)', borderRadius: 2, overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%', borderRadius: 2, transition: 'width 1s ease',
-                  width: `${Math.min(100, (truck.temperatureC / 12) * 100)}%`,
-                  background: riskCol,
-                }} />
+              <div style={{ marginTop: 10, height: 4, background: 'var(--color-elevated)', borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${tempPct}%`, background: riskColor, borderRadius: 2, transition: 'width 1s ease' }} />
               </div>
             </div>
           </div>
 
           {/* Readings */}
-          <div style={S.panel}>
-            <div style={S.panelHead}>Sensor Readings</div>
-            <div style={{ padding: '4px 12px 8px' }}>
-              <Row label="Humidity"         value={`${truck.humidityPct}% RH`} />
-              <Row label="Speed"            value={`${truck.speedKmh} km/h`} />
-              <Row label="G-Force"          value={truck.gForce != null ? `${truck.gForce.toFixed(2)} g` : '— g'} />
-              <Row label="Door"             value={truck.doorOpen ? 'OPEN' : 'CLOSED'}    danger={truck.doorOpen} />
-              <Row label="Refrigeration"    value={truck.refrigerationOn ? 'ON' : 'OFF'}  danger={!truck.refrigerationOn} />
-              <Row label="Spoilage Prob."   value={prediction.spoilageProbability != null ? `${(prediction.spoilageProbability * 100).toFixed(0)}%` : '—'} />
-              <Row label="Remaining Safe"   value={prediction.remainingShelfLifeHours != null ? `${prediction.remainingShelfLifeHours}h` : '—'} />
-              <Row label="Thermal Exposure" value={prediction.thermalExposure != null ? prediction.thermalExposure.toFixed(1) : '—'} />
-              {/* AI confidence bar */}
-              <div style={{ marginTop: 8 }}>
+          <div style={card}>
+            <div style={cardHead}>
+              <CardLabel>Sensor readings</CardLabel>
+            </div>
+            <div style={{ padding: '4px 14px 10px' }}>
+              <DataRow icon={<DropletIcon size={12} />}      label="Humidity"       value={`${truck.humidityPct}% RH`} />
+              <DataRow icon={<SpeedIcon size={12} />}        label="Speed"          value={`${truck.speedKmh} km/h`} />
+              <DataRow                                        label="G-Force"        value={truck.gForce != null ? `${truck.gForce.toFixed(2)} g` : '—'} />
+              <DataRow icon={<DoorIcon size={12} />}         label="Door"           value={truck.doorOpen ? 'Open' : 'Closed'} valueColor={truck.doorOpen ? 'var(--color-risk-critical)' : undefined} />
+              <DataRow icon={<RefrigeratorIcon size={12} />} label="Refrigeration"  value={truck.refrigerationOn ? 'On' : 'Off'} valueColor={!truck.refrigerationOn ? 'var(--color-risk-critical)' : undefined} />
+              <DataRow icon={<ShieldCheckIcon size={12} />}  label="Spoilage prob." value={prediction.spoilageProbability != null ? `${(prediction.spoilageProbability * 100).toFixed(0)}%` : '—'} valueColor={prediction.spoilageProbability > 0.5 ? riskColor : undefined} />
+              <DataRow icon={<ThermometerIcon size={12} />}  label="Remaining safe" value={prediction.remainingShelfLifeHours != null ? `${prediction.remainingShelfLifeHours}h` : '—'} />
+              <DataRow                                        label="Thermal exp."   value={prediction.thermalExposure != null ? `${prediction.thermalExposure.toFixed(2)} °C·h` : '—'} valueColor={prediction.thermalExposure > 35 ? 'var(--color-risk-high)' : undefined} />
+              {/* AI confidence */}
+              <div style={{ marginTop: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span style={S.label}>AI Confidence</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-primary)' }}>{prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(0)}%` : '—'}</span>
+                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)' }}>AI confidence</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-primary)' }}>
+                    {prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(0)}%` : '—'}
+                  </span>
                 </div>
                 <div style={{ height: 4, background: 'var(--color-elevated)', borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${prediction.confidence * 100}%`, background: 'var(--color-primary)', borderRadius: 2, transition: 'width 1.2s ease' }} />
+                  <div style={{ height: '100%', width: `${(prediction.confidence ?? 0) * 100}%`, background: 'var(--color-primary)', borderRadius: 2, transition: 'width 1.2s ease' }} />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Recommendation */}
-          <div style={{
-            ...S.panel,
-            borderColor: prediction.riskLevel === 'CRITICAL' ? 'var(--color-risk-critical)' :
-                          prediction.riskLevel === 'HIGH' ? 'var(--color-risk-high)' : 'var(--color-border)',
-            animation: prediction.riskLevel === 'CRITICAL' ? 'glow-critical 2s ease-in-out infinite' : undefined,
-          }}>
-            <div style={S.panelHead}>Recommended Action</div>
-            <div style={{ padding: '10px 12px' }}>
-              <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 6 }}>{recommendation.action}</div>
+          <div style={card}>
+            <div style={cardHead}>
+              <CardLabel>Recommended action</CardLabel>
+            </div>
+            <div style={{ padding: '11px 14px' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 4 }}>
+                {recommendation.action}
+              </div>
               {recommendation.destinationId && (
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-primary)', marginBottom: 8 }}>→ {recommendation.destinationId}</div>
-              )}
-              {recommendation.etaMinutes && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-                  <span style={{ color: 'var(--color-text-secondary)' }}>ETA</span>
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>{recommendation.etaMinutes} min</span>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-primary)', marginBottom: 8 }}>
+                  → {recommendation.destinationId}
                 </div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-                <span style={{ color: 'var(--color-text-secondary)' }}>Food Saved</span>
-                <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-risk-low)' }}>{recommendation.foodSavedKg} kg</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 10 }}>
-                <span style={{ color: 'var(--color-text-secondary)' }}>Expected Loss</span>
-                <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-risk-medium)' }}>{recommendation.expectedLossPercent}%</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px 12px' }}>
+                {recommendation.etaMinutes != null && (
+                  <><span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)' }}>ETA</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>{recommendation.etaMinutes} min</span></>
+                )}
+                <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)' }}>Food saved</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-low)' }}>{recommendation.foodSavedKg} kg</span>
+                <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)' }}>Expected loss</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-medium)' }}>{recommendation.expectedLossPercent}%</span>
               </div>
               <button
                 onClick={() => setShowReasoning(v => !v)}
-                style={{ fontSize: 10, color: 'var(--color-primary)', background: 'none', border: 'none', cursor: 'pointer', letterSpacing: '0.04em', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
+                style={{ marginTop: 10, fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
               >
-                {showReasoning ? '▾' : '▸'} VIEW REASONING
+                {showReasoning ? '▾' : '▸'} AI reasoning
               </button>
-              <div style={{ overflow: 'hidden', maxHeight: showReasoning ? 300 : 0, transition: 'max-height 0.35s ease' }}>
-                <div style={{ marginTop: 8, background: 'var(--color-elevated)', borderRadius: 2, padding: '10px 12px', border: '1px solid var(--color-border)' }}>
-                  <div style={{ fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', marginBottom: 6 }}>AI REASONING</div>
-                  <p style={{ fontSize: 11, color: 'var(--color-text-primary)', lineHeight: 1.6, margin: 0 }}>{recommendation.reasoning}</p>
+              <div style={{ overflow: 'hidden', maxHeight: showReasoning ? 300 : 0, transition: 'max-height 0.28s ease' }}>
+                <div style={{ marginTop: 8, padding: '10px 11px', borderRadius: 5, background: 'var(--color-elevated)', border: '1px solid var(--color-border)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-secondary)', marginBottom: 5 }}>AI-EXPLAINED</div>
+                  <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-primary)', lineHeight: 1.65, margin: 0 }}>
+                    {recommendation.reasoning}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── Right column: charts fill all space ── */}
-        <div style={{
-          display: 'grid',
-          gridTemplateRows: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)',
-          gap: 8,
-          minHeight: 0,
-          width: '100%',
-        }}>
-          {/* Row 1: Temperature */}
-          <div style={{ ...S.panel, animation: 'slide-in-up 0.35s ease-out both' }}>
-            <div style={S.panelHead}>Temperature Over Time (°C)</div>
-            <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>
-              <TemperatureChart data={telemetry} safeMinTempC={batch.safeMinTempC} safeMaxTempC={batch.safeMaxTempC} fill />
+        {/* Right column — charts */}
+        <div style={{ display: 'grid', gridTemplateRows: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', gap: 8, minHeight: 0 }}>
+          {[
+            { label: 'Temperature (°C)',        chart: <TemperatureChart data={telemetry} safeMinTempC={batch.safeMinTempC} safeMaxTempC={batch.safeMaxTempC} fill /> },
+            { label: 'Humidity (%)',             chart: <HumidityChart data={telemetry} fill /> },
+          ].map(({ label, chart }) => (
+            <div key={label} style={card}>
+              <div style={cardHead}><CardLabel>{label}</CardLabel></div>
+              <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>{chart}</div>
             </div>
-          </div>
+          ))}
 
-          {/* Row 2: Humidity */}
-          <div style={{ ...S.panel, animation: 'slide-in-up 0.45s ease-out both' }}>
-            <div style={S.panelHead}>Humidity Over Time (%)</div>
-            <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>
-              <HumidityChart data={telemetry} fill />
-            </div>
-          </div>
-
-          {/* Row 3: GPS + Thermal side by side */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, minHeight: 0 }}>
-            <div style={{ ...S.panel, animation: 'slide-in-up 0.55s ease-out both' }}>
-              <div style={S.panelHead}>GPS Trajectory</div>
-              <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>
-                <GpsTrajectoryChart data={telemetry} fill />
+            {[
+              { label: 'GPS trajectory',          chart: <GpsTrajectoryChart data={telemetry} fill /> },
+              { label: 'Thermal exposure (°C·h)', chart: <ThermalExposureChart data={telemetry} safeMaxTempC={batch.safeMaxTempC} fill /> },
+            ].map(({ label, chart }) => (
+              <div key={label} style={card}>
+                <div style={cardHead}><CardLabel>{label}</CardLabel></div>
+                <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>{chart}</div>
               </div>
-            </div>
-            <div style={{ ...S.panel, animation: 'slide-in-up 0.65s ease-out both' }}>
-              <div style={S.panelHead}>Thermal Exposure Index</div>
-              <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>
-                <ThermalExposureChart data={telemetry} safeMaxTempC={batch.safeMaxTempC} fill />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

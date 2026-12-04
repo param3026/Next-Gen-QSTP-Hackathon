@@ -5,12 +5,13 @@ import * as THREE from 'three'
 // them (cyan), one truck in an incident (red pulse). Layout is seeded so it is
 // stable between reloads. Decorative only; not live data.
 
+// Colors extracted from the HISN logo palette
 const COLORS = {
-  truck: new THREE.Color('#00c8e0'),
-  store: new THREE.Color('#22d4b0'),
-  incident: new THREE.Color('#f87171'),
-  link: new THREE.Color('#2d4160'),
-  grid: new THREE.Color('#1e3048'),
+  truck: new THREE.Color('#2FE4CA'),   // logo neon mint
+  store: new THREE.Color('#0C8FA5'),   // logo border teal
+  incident: new THREE.Color('#FB7185'), // risk-critical
+  link: new THREE.Color('#1D3B45'),     // border dark
+  grid: new THREE.Color('#152C34'),     // elevated dark
 }
 
 const TRUCK_COUNT = 36

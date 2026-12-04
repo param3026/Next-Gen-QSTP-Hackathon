@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 
-/**
- * The 44px Tactical Slate topbar every page shares, so command-center and
- * intelligence routes line up: same height, gutter, title style and divider.
- * `leading` sits before the title (e.g. a back link), `meta` after it,
- * `children` on the right.
- */
+// Clean minimal header — no decorative strips, no colored borders.
+// 48px height, white surface, 1px bottom border. That's it.
 export function PageHeader({
   title,
   leading,
@@ -18,21 +14,61 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <header className="flex h-11 shrink-0 items-center justify-between gap-4 border-b border-border bg-base px-4">
-      <div className="flex min-w-0 items-center gap-3">
+    <header style={{
+      height: 48,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 20px',
+      gap: 16,
+      background: 'var(--color-surface)',
+      borderBottom: '1px solid var(--color-border)',
+      flexShrink: 0,
+    }}>
+      {/* Left side */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         {leading}
-        {leading && <span className="h-3.5 w-px bg-border" aria-hidden="true" />}
-        {/* Brand prefix on every page, so the product name reads the same
-            everywhere (docs/brand/README.md). */}
-        <h1 className="m-0 truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-text-primary">
-          <span className="text-text-secondary">GCC Food Resilience</span>
-          <span className="px-2 text-text-secondary" aria-hidden="true">/</span>
-          {title}
-        </h1>
-        {meta && <span className="h-3.5 w-px bg-border" aria-hidden="true" />}
-        {meta}
+        {leading && (
+          <span style={{ width: 1, height: 14, background: 'var(--color-border)', flexShrink: 0 }} />
+        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <span style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 11,
+            fontWeight: 600,
+            color: 'var(--color-primary)',
+            letterSpacing: '0.1em',
+          }}>
+            HISN
+          </span>
+          <span style={{ color: 'var(--color-border)', userSelect: 'none' }}>/</span>
+          <h1 style={{
+            margin: 0,
+            fontFamily: 'var(--font-display)',
+            fontSize: 13,
+            fontWeight: 600,
+            color: 'var(--color-text-primary)',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
+            {title}
+          </h1>
+        </div>
+        {meta && (
+          <>
+            <span style={{ width: 1, height: 14, background: 'var(--color-border)', flexShrink: 0 }} />
+            {meta}
+          </>
+        )}
       </div>
-      {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
+
+      {/* Right side */}
+      {children && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {children}
+        </div>
+      )}
     </header>
   )
 }

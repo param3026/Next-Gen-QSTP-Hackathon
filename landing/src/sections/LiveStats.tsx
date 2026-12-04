@@ -31,7 +31,7 @@ export default function LiveStats() {
   ]
 
   return (
-    <section aria-label="Live figures from the command center" className="border-y border-border/50 bg-[#0a1520]">
+    <section aria-label="Live figures from the command center" className="border-y border-border/50 bg-[#091419]">
       <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
         <Reveal className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">

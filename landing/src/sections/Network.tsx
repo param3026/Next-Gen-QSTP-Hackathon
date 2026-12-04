@@ -27,7 +27,7 @@ export default function Network() {
   const live = status === 'live' && trucks.length > 0
 
   return (
-    <section className="border-y border-border/50 bg-[#0a1520]">
+    <section className="border-y border-border/50 bg-[#091419]">
       <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <SectionHeader eyebrow={network.eyebrow} title={network.title} body={network.body} from="left" />
@@ -86,7 +86,7 @@ export default function Network() {
         </div>
 
         <Reveal delay={120}>
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md border border-border/70 bg-[radial-gradient(circle_at_50%_55%,#12233a_0%,var(--color-base)_70%)]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md border border-border/70 bg-[radial-gradient(circle_at_50%_55%,#152C34_0%,var(--color-base)_70%)]">
             <Suspense fallback={null}>
               <NetworkScene />
             </Suspense>

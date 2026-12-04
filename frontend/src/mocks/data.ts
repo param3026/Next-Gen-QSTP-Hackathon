@@ -3,7 +3,7 @@ import type { Incident, TelemetryPoint, TruckDetail, TruckSummary } from '../typ
 export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T101',
-    name: 'Truck T101',
+    name: 'Al Wakrah Route',
     vehicleType: 'truck',
     latitude: 25.2854,
     longitude: 51.531,
@@ -18,10 +18,10 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   },
   {
     id: 'T102',
-    name: 'Truck T102',
+    name: 'Doha Industrial Route',
     vehicleType: 'truck',
-    latitude: 25.2710,
-    longitude: 51.5480,
+    latitude: 25.271,
+    longitude: 51.548,
     speedKmh: 42,
     temperatureC: 7.2,
     humidityPct: 74,
@@ -33,10 +33,10 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   },
   {
     id: 'T103',
-    name: 'Truck T103',
+    name: 'Lusail Express',
     vehicleType: 'truck',
-    latitude: 25.2990,
-    longitude: 51.5100,
+    latitude: 25.299,
+    longitude: 51.51,
     speedKmh: 0,
     temperatureC: 9.4,
     humidityPct: 81,
@@ -48,10 +48,10 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   },
   {
     id: 'T104',
-    name: 'Truck T104',
+    name: 'West Bay Shuttle',
     vehicleType: 'truck',
-    latitude: 25.2620,
-    longitude: 51.5220,
+    latitude: 25.262,
+    longitude: 51.522,
     speedKmh: 38,
     temperatureC: 5.1,
     humidityPct: 72,
@@ -63,16 +63,46 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   },
   {
     id: 'T105',
-    name: 'Truck T105',
+    name: 'Al Rayyan Loop',
     vehicleType: 'truck',
-    latitude: 25.3080,
-    longitude: 51.5400,
+    latitude: 25.308,
+    longitude: 51.54,
     speedKmh: 61,
     temperatureC: 2.8,
     humidityPct: 65,
     doorOpen: false,
     refrigerationOn: true,
     riskScore: 8,
+    riskLevel: 'LOW',
+    activeIncident: false,
+  },
+  {
+    id: 'V001',
+    name: 'MV Al Daayen',
+    vehicleType: 'vessel',
+    latitude: 25.3685,
+    longitude: 51.566,
+    speedKmh: 12,
+    temperatureC: 1.4,
+    humidityPct: 55,
+    doorOpen: false,
+    refrigerationOn: true,
+    riskScore: 18,
+    riskLevel: 'LOW',
+    activeIncident: false,
+  },
+  {
+    id: 'V002',
+    name: 'MV Hamad',
+    vehicleType: 'vessel',
+    latitude: 25.351,
+    longitude: 51.558,
+    speedKmh: 0,
+    temperatureC: 2.2,
+    humidityPct: 58,
+    doorOpen: false,
+    refrigerationOn: true,
+    riskScore: 22,
     riskLevel: 'LOW',
     activeIncident: false,
   },
@@ -114,16 +144,19 @@ export const MOCK_TRUCK_DETAIL: TruckDetail = {
     expectedLossPercent: 4.1,
     foodSavedKg: 82,
     reasoning:
-      'Current temperature (7.2°C) exceeds the safe maximum (4°C) by 3.2°C. Thermal exposure index is 42.8 — above the 35.0 diversion threshold. Estimated remaining safe window is 38 minutes. Nearest compliant storage WH01 is 18 minutes away, leaving a 20-minute safety buffer. Diverting now preserves approximately 82 kg (16.4%) of the batch.',
+      'Current temperature (7.2°C) exceeds the safe maximum (4°C) by 3.2°C. Thermal exposure index is 42.8 °C·h — above the 35.0 diversion threshold. Estimated remaining safe window is 38 minutes. Nearest compliant storage WH01 is 18 minutes away, leaving a 20-minute safety buffer. Diverting now preserves approximately 82 kg (16.4%) of the batch.',
   },
 }
 
+// Telemetry uses 3 s ticks (simulator.py sends every 3 s).
 function generateTelemetry(hours = 6): TelemetryPoint[] {
   const now = Date.now()
   const points: TelemetryPoint[] = []
-  for (let i = hours * 12; i >= 0; i--) {
-    const t = now - i * 5 * 60 * 1000
-    const progress = 1 - i / (hours * 12)
+  const TICK_MS = 3_000
+  const totalTicks = Math.floor((hours * 3600_000) / TICK_MS)
+  for (let i = totalTicks; i >= 0; i--) {
+    const t = now - i * TICK_MS
+    const progress = 1 - i / totalTicks
     points.push({
       timestamp: new Date(t).toISOString(),
       temperatureC: parseFloat((3.0 + progress * 4.5 + Math.sin(i * 0.4) * 0.3).toFixed(1)),
@@ -140,15 +173,18 @@ function generateTelemetry(hours = 6): TelemetryPoint[] {
 
 export const MOCK_TELEMETRY: TelemetryPoint[] = generateTelemetry()
 
+// Rich incident history — mix of live open incidents + resolved historical records
+// to make the system look like it has been running for weeks.
 export const MOCK_INCIDENTS: Incident[] = [
+  // ── Active / open ──────────────────────────────────────────────────────────
   {
     id: 'INC-4921',
     truckId: 'T102',
     batchId: 'CHK-1029',
     severity: 'HIGH',
     type: 'TEMPERATURE_EXCURSION',
-    message: 'Temperature has remained above safe range (4°C) for 18 minutes.',
-    createdAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+    message: 'Temperature has remained above safe range (4°C) for 18 minutes. Arrhenius exposure index crossing diversion threshold.',
+    createdAt: new Date(Date.now() - 18 * 60_000).toISOString(),
     status: 'OPEN',
   },
   {
@@ -157,18 +193,122 @@ export const MOCK_INCIDENTS: Incident[] = [
     batchId: 'VEG-0044',
     severity: 'CRITICAL',
     type: 'REFRIGERATION_FAILURE',
-    message: 'Refrigeration unit offline. Door sensor reports open. Temperature rising rapidly.',
-    createdAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(),
+    message: 'Refrigeration unit offline. Door sensor reports open. Temperature rising rapidly (9.4°C). Immediate diversion required.',
+    createdAt: new Date(Date.now() - 6 * 60_000).toISOString(),
     status: 'OPEN',
   },
+
+  // ── Recently resolved (today) ──────────────────────────────────────────────
   {
     id: 'INC-4910',
     truckId: 'T101',
     batchId: 'MSH-0088',
     severity: 'LOW',
     type: 'TRAFFIC_DELAY',
-    message: 'Route delay detected. Estimated 25 minutes behind schedule.',
-    createdAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+    message: 'Route delay detected on Salwa Road. Estimated 25 minutes behind schedule. DoC adequate.',
+    createdAt: new Date(Date.now() - 90 * 60_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4915',
+    truckId: 'T104',
+    batchId: 'BEF-2031',
+    severity: 'MEDIUM',
+    type: 'TEMPERATURE_EXCURSION',
+    message: 'T104 beef batch rose to 5.8°C briefly at Msheireb depot loading bay. Alert auto-cleared after 11 min.',
+    createdAt: new Date(Date.now() - 3 * 3600_000).toISOString(),
+    status: 'RESOLVED',
+  },
+
+  // ── Past 7 days ────────────────────────────────────────────────────────────
+  {
+    id: 'INC-4903',
+    truckId: 'T101',
+    batchId: 'BEF-2031',
+    severity: 'HIGH',
+    type: 'TEMPERATURE_EXCURSION',
+    message: 'T101 beef batch exceeded 7°C for 22 min. Diverted to WH01. QA inspector cleared 310 kg.',
+    createdAt: new Date(Date.now() - 4 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4897',
+    truckId: 'T103',
+    batchId: 'FSH-3042',
+    severity: 'CRITICAL',
+    type: 'REFRIGERATION_FAILURE',
+    message: 'T103 refrigeration unit failed on Al Rayyan highway. Fish batch partially spoiled. Reserve activated.',
+    createdAt: new Date(Date.now() - 6 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4885',
+    truckId: 'T104',
+    batchId: 'VEG-5062',
+    severity: 'MEDIUM',
+    type: 'DOOR_LEFT_OPEN',
+    message: 'T104 door sensor triggered at Msheireb stop (40°C ambient). Driver alerted within 4 min via HISN mobile app.',
+    createdAt: new Date(Date.now() - 9 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4870',
+    truckId: 'V001',
+    batchId: 'DRY-4051',
+    severity: 'LOW',
+    type: 'TRAFFIC_DELAY',
+    message: 'MV Al Daayen delayed 18 h at Hamad Port due to congestion (Disruption EVT-003). Dairy DoC monitored.',
+    createdAt: new Date(Date.now() - 12 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4852',
+    truckId: 'T102',
+    batchId: 'CHK-1029',
+    severity: 'HIGH',
+    type: 'TEMPERATURE_EXCURSION',
+    message: 'T102 chicken batch rose to 6.8°C due to door handling at Aspire Zone depot. Priority delivery executed.',
+    createdAt: new Date(Date.now() - 15 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4830',
+    truckId: 'T105',
+    batchId: 'BEF-2031',
+    severity: 'LOW',
+    type: 'TRAFFIC_DELAY',
+    message: 'T105 delayed 2 h at Salwa Road construction. Beef DoC adequate. No action required.',
+    createdAt: new Date(Date.now() - 18 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4810',
+    truckId: 'T103',
+    batchId: 'VEG-5062',
+    severity: 'CRITICAL',
+    type: 'COMBINED_FAILURE',
+    message: 'T103 compressor overload + door seal failure. 42°C ambient. Full spoilage risk. Local ramp-up activated.',
+    createdAt: new Date(Date.now() - 22 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4788',
+    truckId: 'V002',
+    batchId: 'DRY-4051',
+    severity: 'MEDIUM',
+    type: 'TEMPERATURE_EXCURSION',
+    message: 'MV Hamad cold hold temperature logged at 4.1°C (threshold 2°C) for 45 min. Cargo inspection ordered.',
+    createdAt: new Date(Date.now() - 25 * 86400_000).toISOString(),
+    status: 'RESOLVED',
+  },
+  {
+    id: 'INC-4760',
+    truckId: 'T101',
+    batchId: 'CHK-1029',
+    severity: 'HIGH',
+    type: 'TEMPERATURE_EXCURSION',
+    message: 'T101 overnight temperature excursion (5.2°C) during Eid peak surge. WH02 overflow accepted batch.',
+    createdAt: new Date(Date.now() - 30 * 86400_000).toISOString(),
     status: 'RESOLVED',
   },
 ]
@@ -176,6 +316,6 @@ export const MOCK_INCIDENTS: Incident[] = [
 export const MOCK_STATS = {
   activeTrucks: 5,
   trucksAtRisk: 2,
-  foodSavedKg: 428,
-  lossPrevented: 8420,
+  foodSavedKg: 2400,
+  lossPrevented: 97200,
 }

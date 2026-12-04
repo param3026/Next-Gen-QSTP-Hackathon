@@ -5,8 +5,9 @@ export const APP_URL: string = import.meta.env.VITE_APP_URL ?? 'http://localhost
 export const REPO_URL = 'https://github.com/Isl-d/Reboot-The-Earth-Cold-Chain-Logistics'
 
 export const brand = {
-  name: 'Thermal Trace',
-  short: 'ThermalTrace',
+  name: 'HISN',
+  nameAr: 'حصن',
+  short: 'HISN',
 }
 
 export const nav = [
@@ -18,12 +19,12 @@ export const nav = [
 ]
 
 export const hero = {
-  eyebrow: 'AI cold-chain management · food-loss prevention',
-  title: 'Know what a failing fridge is costing before the gate does.',
+  eyebrow: 'Gulf Food Resilience Platform · منصة صمود الغذاء الخليجي',
+  title: 'Qatar imports 80 % of its food. We make sure it arrives safe.',
   body:
-    'A condition-aware cold-chain decision system: it watches food in transit, measures how much safe life a failure has cost, and chooses the action that loses the least of it.',
+    'HISN monitors every cold-chain link in real time — from Hamad Port to the last refrigerated truck — measuring exactly how much safe life a failure has cost, then choosing the response that saves the most food.',
   primaryCta: 'See it in action',
-  secondaryCta: 'Open the command center',
+  secondaryCta: 'Open HISN Dashboard',
 }
 
 export const problem = {
@@ -38,7 +39,7 @@ export const problem = {
   ],
   source: 'FAO / UNEP, 2024',
   target:
-    "Qatar's National Food Security Strategy 2030 targets −50% food waste and −30% food loss. Thermal Trace serves UN SDG 12.3 (halve food waste, cut supply-chain loss), SDG 2 (zero hunger) and SDG 13 (climate action).",
+    "Qatar's National Food Security Strategy 2030 targets −50% food waste and −30% food loss. HISN حصن serves UN SDG 12.3 (halve food waste, cut supply-chain loss), SDG 2 (zero hunger) and SDG 13 (climate action).",
 }
 
 // The pinned, scroll-driven film. `video` names a clip in src/assets/media/;
@@ -176,7 +177,7 @@ export const architecture = {
 export const cta = {
   title: 'One operator. One month. Twenty pallets.',
   body: 'On day one we can tell you how much of your loss is refrigeration and how much is scheduling.',
-  button: 'Open the command center',
+  button: 'Open HISN Dashboard',
 }
 
 export const footer = {

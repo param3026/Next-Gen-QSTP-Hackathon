@@ -118,11 +118,11 @@ export default function ThermalTraceCard() {
   const cargo = live ? focus.product : truck.cargo
 
   return (
-    <div ref={rootRef} className="float-slow relative w-full rounded-lg border border-border/70 bg-surface/90 p-5 shadow-[0_30px_80px_-30px_rgba(0,200,224,0.35)] sm:p-6">
+    <div ref={rootRef} className="float-slow relative w-full rounded-lg border border-border/70 bg-surface/90 p-5 shadow-[0_30px_80px_-30px_rgba(47,228,202,0.30)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 font-mono text-xs tracking-[0.1em] text-text-secondary uppercase">
-            Thermal trace
+            HISN Sensor Monitor
             {live && (
               <span className="inline-flex items-center gap-1.5 text-risk-critical">
                 <span aria-hidden className="pulse-dot size-1.5 rounded-full bg-risk-critical" />

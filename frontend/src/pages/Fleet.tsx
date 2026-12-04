@@ -2,18 +2,35 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../components/layout/PageHeader'
 import { useTrucks } from '../hooks/useTrucks'
+import { TruckIcon, VesselIcon } from '../components/icons'
 import type { RiskLevel } from '../types'
 
 const RISK_ORDER: Record<RiskLevel, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 }
 
-const RISK_COL: Record<RiskLevel, string> = {
-  LOW: 'var(--color-risk-low)',
-  MEDIUM: 'var(--color-risk-medium)',
-  HIGH: 'var(--color-risk-high)',
+const RISK_COLOR: Record<RiskLevel, string> = {
   CRITICAL: 'var(--color-risk-critical)',
+  HIGH:     'var(--color-risk-high)',
+  MEDIUM:   'var(--color-risk-medium)',
+  LOW:      'var(--color-risk-low)',
 }
 
 const FILTERS: (RiskLevel | 'ALL')[] = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+
+const COL_WIDTHS = '60px 1fr 72px 76px 80px 60px 64px 110px 80px'
+
+function HeaderCell({ children }: { children: React.ReactNode }) {
+  return (
+    <span style={{
+      fontFamily: 'var(--font-sans)',
+      fontSize: 10,
+      fontWeight: 500,
+      color: 'var(--color-text-secondary)',
+      letterSpacing: '0.03em',
+    }}>
+      {children}
+    </span>
+  )
+}
 
 export function Fleet() {
   const navigate = useNavigate()
@@ -21,146 +38,188 @@ export function Fleet() {
   const [filter, setFilter] = useState<RiskLevel | 'ALL'>('ALL')
 
   const visible = trucks
-    .filter((t) => filter === 'ALL' || t.riskLevel === filter)
+    .filter(t => filter === 'ALL' || t.riskLevel === filter)
     .sort((a, b) => RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel])
 
-  const cols = [
-    { key: 'id',      label: 'TRUCK',    w: '80px' },
-    { key: 'name',    label: 'NAME',     w: '1fr' },
-    { key: 'temp',    label: 'TEMP',     w: '80px' },
-    { key: 'hum',     label: 'HUMIDITY', w: '80px' },
-    { key: 'speed',   label: 'SPEED',    w: '80px' },
-    { key: 'door',    label: 'DOOR',     w: '70px' },
-    { key: 'refrig',  label: 'REFRIG',   w: '70px' },
-    { key: 'risk',    label: 'RISK',     w: '100px' },
-    { key: 'inc',     label: 'INCIDENT', w: '80px' },
-  ]
-  const gridCols = cols.map(c => c.w).join(' ')
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--color-base)' }}>
+
       {/* Header */}
       <PageHeader
         title="Fleet & Vessels"
         meta={
-          <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-secondary)' }}>
-            {visible.length} trucks
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--color-text-secondary)' }}>
+            {visible.length} of {trucks.length}
           </span>
         }
       >
         <div style={{ display: 'flex', gap: 4 }}>
-          {FILTERS.map((lvl) => (
-            <button
-              key={lvl}
-              onClick={() => setFilter(lvl)}
-              style={{
-                padding: '4px 10px', borderRadius: 2, fontSize: 11,
-                letterSpacing: '0.04em', fontWeight: 500, cursor: 'pointer',
-                border: 'none', transition: 'all 0.15s',
-                background: filter === lvl ? 'var(--color-primary)' : 'var(--color-elevated)',
-                color: filter === lvl ? 'var(--color-on-accent)' : lvl === 'ALL' ? 'var(--color-text-secondary)' : RISK_COL[lvl as RiskLevel] ?? 'var(--color-text-secondary)',
-              }}
-            >
-              {lvl}
-              {lvl !== 'ALL' && (
-                <span style={{ marginLeft: 4, opacity: 0.7 }}>
-                  ({trucks.filter(t => t.riskLevel === lvl).length})
-                </span>
-              )}
-            </button>
-          ))}
+          {FILTERS.map(lvl => {
+            const isActive = filter === lvl
+            const count = lvl === 'ALL' ? trucks.length : trucks.filter(t => t.riskLevel === lvl).length
+            return (
+              <button
+                key={lvl}
+                onClick={() => setFilter(lvl)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 4,
+                  border: '1px solid',
+                  borderColor: isActive ? 'var(--color-primary)' : 'var(--color-border)',
+                  background: isActive ? 'var(--color-primary)' : 'transparent',
+                  color: isActive ? '#fff' : 'var(--color-text-secondary)',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 11,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.12s',
+                }}
+              >
+                {lvl}
+                {count > 0 && (
+                  <span style={{ marginLeft: 4, opacity: 0.65, fontFamily: 'var(--font-mono)', fontSize: 10 }}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            )
+          })}
         </div>
       </PageHeader>
 
       {/* Table header */}
       <div style={{
-        display: 'grid', gridTemplateColumns: gridCols,
-        padding: '8px 16px', gap: 8, flexShrink: 0,
+        display: 'grid',
+        gridTemplateColumns: COL_WIDTHS,
+        padding: '8px 16px',
+        gap: 8,
+        background: 'var(--color-surface)',
         borderBottom: '1px solid var(--color-border)',
-        background: 'var(--color-base)',
+        flexShrink: 0,
       }}>
-        {cols.map(c => (
-          <span key={c.key} style={{ fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
-            {c.label}
-          </span>
-        ))}
+        <HeaderCell>Unit</HeaderCell>
+        <HeaderCell>Route</HeaderCell>
+        <HeaderCell>Temp</HeaderCell>
+        <HeaderCell>Humidity</HeaderCell>
+        <HeaderCell>Speed</HeaderCell>
+        <HeaderCell>Door</HeaderCell>
+        <HeaderCell>Refrig</HeaderCell>
+        <HeaderCell>Risk</HeaderCell>
+        <HeaderCell>Incident</HeaderCell>
       </div>
 
       {/* Table rows */}
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        {visible.map((truck, i) => (
-          <div
-            key={truck.id}
-            onClick={() => navigate(`/trucks/${truck.id}`)}
-            style={{
-              display: 'grid', gridTemplateColumns: gridCols,
-              padding: '0 16px', gap: 8, alignItems: 'center',
-              height: 52, cursor: 'pointer',
-              borderBottom: '1px solid color-mix(in srgb, var(--color-border) 50%, transparent)',
-              transition: 'background 0.12s',
-              animation: `slide-in-up 0.25s ease-out ${i * 40}ms both`,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-elevated)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-          >
-            {/* ID + vessel badge */}
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-              {truck.id}
-              {truck.vehicleType === 'vessel' && (
-                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', background: '#EBF2FF', color: '#0B5FFF', border: '1px solid #0B5FFF44', borderRadius: 3, padding: '1px 4px' }}>
-                  VESSEL
+      <div style={{ flex: 1, overflowY: 'auto', background: 'var(--color-surface)' }}>
+        {visible.map((truck, i) => {
+          const rc = RISK_COLOR[truck.riskLevel]
+          return (
+            <div
+              key={truck.id}
+              onClick={() => navigate(`/trucks/${truck.id}`)}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: COL_WIDTHS,
+                padding: '0 16px',
+                gap: 8,
+                height: 50,
+                alignItems: 'center',
+                cursor: 'pointer',
+                borderBottom: '1px solid var(--color-border)',
+                transition: 'background 0.1s',
+                animation: `slide-in-up 0.2s ease-out ${Math.min(i * 30, 180)}ms both`,
+              }}
+              onMouseEnter={e => ((e.currentTarget as HTMLDivElement).style.background = 'var(--color-elevated)')}
+              onMouseLeave={e => ((e.currentTarget as HTMLDivElement).style.background = 'transparent')}
+            >
+              {/* Unit ID + icon */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                {truck.vehicleType === 'vessel'
+                  ? <VesselIcon size={13} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
+                  : <TruckIcon  size={13} style={{ color: 'var(--color-text-secondary)', flexShrink: 0 }} />
+                }
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                  {truck.id}
                 </span>
-              )}
-            </span>
-            {/* Name */}
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {truck.vehicleType === 'vessel' ? '🚢 ' : '🚛 '}{truck.name}
-            </span>
-            {/* Temp */}
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: RISK_COL[truck.riskLevel], fontWeight: 600 }}>
-              {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C
-            </span>
-            {/* Humidity */}
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
-              {truck.humidityPct}%
-            </span>
-            {/* Speed */}
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
-              {truck.speedKmh} km/h
-            </span>
-            {/* Door */}
-            <span style={{ fontSize: 11, fontWeight: 600, color: truck.doorOpen ? 'var(--color-risk-critical)' : 'var(--color-risk-low)' }}>
-              {truck.doorOpen ? 'OPEN' : 'CLOSED'}
-            </span>
-            {/* Refrig */}
-            <span style={{ fontSize: 11, fontWeight: 600, color: truck.refrigerationOn ? 'var(--color-risk-low)' : 'var(--color-risk-critical)' }}>
-              {truck.refrigerationOn ? 'ON' : 'OFF'}
-            </span>
-            {/* Risk badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4,
-                padding: '2px 8px', borderRadius: 2,
-                fontSize: 10, fontWeight: 600, letterSpacing: '0.06em',
-                background: 'var(--color-elevated)',
-                color: RISK_COL[truck.riskLevel],
-              }}>
-                <span style={{ width: 5, height: 5, borderRadius: '50%', background: RISK_COL[truck.riskLevel], flexShrink: 0 }} />
-                {truck.riskLevel} {truck.riskScore}
+              </div>
+
+              {/* Route */}
+              <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {truck.name}
               </span>
+
+              {/* Temp — the number itself carries the status color */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: rc }}>
+                {truck.temperatureC != null ? `${truck.temperatureC.toFixed(1)}°` : '—'}
+              </span>
+
+              {/* Humidity */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                {truck.humidityPct}%
+              </span>
+
+              {/* Speed */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                {truck.speedKmh} km/h
+              </span>
+
+              {/* Door */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: truck.doorOpen ? 'var(--color-risk-critical)' : 'var(--color-text-secondary)' }}>
+                {truck.doorOpen ? 'Open' : 'Closed'}
+              </span>
+
+              {/* Refrig */}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: truck.refrigerationOn ? 'var(--color-text-secondary)' : 'var(--color-risk-critical)' }}>
+                {truck.refrigerationOn ? 'On' : 'Off'}
+              </span>
+
+              {/* Risk badge */}
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 5,
+                padding: '3px 8px', borderRadius: 4,
+                background: 'var(--color-elevated)',
+                fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600,
+                color: rc,
+              }}>
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: rc, flexShrink: 0 }} />
+                {truck.riskLevel}
+              </span>
+
+              {/* Incident */}
+              {truck.activeIncident ? (
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-critical)' }}>
+                  Active
+                </span>
+              ) : (
+                <span style={{ color: 'var(--color-border)', fontSize: 12 }}>—</span>
+              )}
             </div>
-            {/* Incident */}
-            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-risk-critical)', ...(truck.activeIncident ? { animation: 'pulse 2s infinite' } : { color: 'var(--color-text-secondary)', opacity: 0.3 }) }}>
-              {truck.activeIncident ? '● ACTIVE' : '—'}
-            </span>
-          </div>
-        ))}
+          )
+        })}
 
         {visible.length === 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 160, color: 'var(--color-text-secondary)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            No trucks match filter
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 160, color: 'var(--color-text-secondary)', fontFamily: 'var(--font-sans)', fontSize: 13 }}>
+            No units match filter
           </div>
         )}
+      </div>
+
+      {/* Footer */}
+      <div style={{ padding: '7px 16px', background: 'var(--color-surface)', borderTop: '1px solid var(--color-border)', display: 'flex', gap: 16, alignItems: 'center', flexShrink: 0 }}>
+        {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as RiskLevel[]).map(lvl => {
+          const count = trucks.filter(t => t.riskLevel === lvl).length
+          if (!count) return null
+          return (
+            <span key={lvl} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: RISK_COLOR[lvl] }} />
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: RISK_COLOR[lvl] }}>
+                {count} {lvl.charAt(0) + lvl.slice(1).toLowerCase()}
+              </span>
+            </span>
+          )
+        })}
+        <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
+          {trucks.length} total units
+        </span>
       </div>
     </div>
   )

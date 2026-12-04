@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Component, lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null }
@@ -18,52 +18,34 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     return this.props.children
   }
 }
+
 import PageGrid from './components/layout/PageGrid'
 import { PageHeader } from './components/layout/PageHeader'
 import { Sidebar } from './components/layout/Sidebar'
-import './hooks/useTheme' // applies the stored theme before first paint
+import './hooks/useTheme'
 import { CommandCenter } from './pages/CommandCenter'
 import { Disruptions } from './pages/Disruptions'
 import { Fleet } from './pages/Fleet'
-import { Incidents } from './pages/Incidents'
+import { Impact } from './pages/Impact'
 import { TruckDetail } from './pages/TruckDetail'
 
-// Person 2 intelligence screens (Recharts/Leaflet heavy) — code-split per
-// route so the command center's initial bundle stays small. The shell's
-// Suspense boundary keeps the sidebar mounted during a chunk load.
-const SimulationScreen = lazy(() => import('./screens/simulation/SimulationScreen'))
-const ModelScreen = lazy(() => import('./screens/model/ModelScreen'))
-const OptimizationScreen = lazy(() => import('./screens/optimization/OptimizationScreen'))
-const AnalyticsScreen = lazy(() => import('./screens/analytics/AnalyticsScreen'))
-const InventoryScreen = lazy(() => import('./screens/inventory/InventoryScreen'))
-const ComparisonScreen = lazy(() => import('./screens/comparison/ComparisonScreen'))
-const MapScreen = lazy(() => import('./screens/map/MapScreen'))
+// Landing page is heavy (Three.js NetworkScene, video backgrounds) — lazy-load
+// it so the initial dashboard bundle stays small.
+const LandingPage = lazy(() => import('./landing/LandingPage'))
 const StyleGuideScreen = lazy(() => import('./screens/styleguide/StyleGuideScreen'))
-
 const isDev = import.meta.env.DEV
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, gcTime: 60_000 } },
 })
 
-/**
- * Wraps the ported intelligence screens in the same chrome as the command
- * center pages: a 44px Tactical Slate topbar with an uppercase page label,
- * then the screen's col-span-* grid on the base canvas.
- */
 function IntelligencePage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <PageHeader title={title} />
       <div className="flex-1 overflow-y-auto bg-base px-4 py-2">
         <PageGrid>
-          <Suspense
-            fallback={
-              <div className="col-span-4 tablet:col-span-8 desktop:col-span-12 py-16 text-center text-body-sm text-muted">
-                Loading…
-              </div>
-            }
-          >
+          <Suspense fallback={<div className="col-span-4 py-16 text-center text-sm text-muted">Loading…</div>}>
             {children}
           </Suspense>
         </PageGrid>
@@ -72,27 +54,46 @@ function IntelligencePage({ title, children }: { title: string; children: ReactN
   )
 }
 
+// The shell shows the sidebar on all routes EXCEPT the home page.
+// When at '/', we toggle html[data-page] so the landing page gets natural
+// browser scroll (needed for Journey's window.scroll events and sticky pos).
 function AppShell() {
+  const { pathname } = useLocation()
+  const isHome = pathname === '/'
+
+  useEffect(() => {
+    document.documentElement.dataset.page = isHome ? 'landing' : 'app'
+    return () => { document.documentElement.dataset.page = 'app' }
+  }, [isHome])
+
+  if (isHome) {
+    return (
+      <Suspense fallback={
+        <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: '#0D1A20' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+            <svg viewBox="0 0 64 64" width={56} height={56} fill="none">
+              <polygon points="32,4 54,16 54,48 32,60 10,48 10,16" stroke="#2FE4CA" strokeWidth="1" opacity="0.18" />
+              <circle cx="32" cy="32" r="27" stroke="#2FE4CA" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="38 132" style={{ animation: 'hisn-spin 1.1s cubic-bezier(0.4,0,0.2,1) infinite' }} />
+            </svg>
+            <span style={{ fontFamily: 'Rubik, sans-serif', fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', color: '#5CAAB5' }}>HISN</span>
+          </div>
+        </div>
+      }>
+        <LandingPage />
+      </Suspense>
+    )
+  }
+
   return (
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--color-base)', color: 'var(--color-text-primary)' }}>
       <Sidebar />
       <main style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <Routes>
-          {/* Command center (Person 1) */}
-          <Route path="/"          element={<CommandCenter />} />
-          <Route path="/fleet"     element={<Fleet />} />
-          <Route path="/trucks/:id" element={<TruckDetail />} />
-          <Route path="/incidents" element={<Incidents />} />
-          <Route path="/disruptions" element={<Disruptions />} />
-
-          {/* Intelligence (Person 2) */}
-          <Route path="/simulation"   element={<IntelligencePage title="Simulation"><SimulationScreen /></IntelligencePage>} />
-          <Route path="/model"        element={<IntelligencePage title="Mathematical Model"><ModelScreen /></IntelligencePage>} />
-          <Route path="/optimization" element={<IntelligencePage title="Optimization"><OptimizationScreen /></IntelligencePage>} />
-          <Route path="/analytics"    element={<IntelligencePage title="Food-Loss Analytics"><AnalyticsScreen /></IntelligencePage>} />
-          <Route path="/inventory"    element={<IntelligencePage title="Inventory"><InventoryScreen /></IntelligencePage>} />
-          <Route path="/comparison"   element={<IntelligencePage title="Scenario Comparison"><ComparisonScreen /></IntelligencePage>} />
-          <Route path="/map"          element={<IntelligencePage title="Fleet Map"><MapScreen /></IntelligencePage>} />
+          <Route path="/ops"          element={<CommandCenter />} />
+          <Route path="/disruptions"  element={<Disruptions />} />
+          <Route path="/fleet"        element={<Fleet />} />
+          <Route path="/trucks/:id"   element={<TruckDetail />} />
+          <Route path="/impact"       element={<Impact />} />
           {isDev && <Route path="/styleguide" element={<IntelligencePage title="Style Guide"><StyleGuideScreen /></IntelligencePage>} />}
         </Routes>
       </main>
@@ -105,7 +106,9 @@ export default function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <AppShell />
+          <Routes>
+            <Route path="/*" element={<AppShell />} />
+          </Routes>
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>

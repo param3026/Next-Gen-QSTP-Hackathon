@@ -33,12 +33,12 @@ export default function Hero() {
       {/* Keeps the copy readable over any footage. */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(12,24,37,0.3)_0%,rgba(12,24,37,0.3)_60%,var(--color-base)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(13,26,32,0.3)_0%,rgba(13,26,32,0.3)_60%,var(--color-base)_100%)]"
       />
       {video && (
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,24,37,0.8)_0%,rgba(12,24,37,0.25)_55%,transparent_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(13,26,32,0.8)_0%,rgba(13,26,32,0.25)_55%,transparent_100%)]"
         />
       )}
 

@@ -1,65 +1,145 @@
 import { NavLink } from 'react-router-dom'
 import { useTheme } from '../../hooks/useTheme'
 import { BrandMark } from './BrandMark'
+import { GridIcon, BoltIcon, TruckIcon, BarChartIcon, SunIcon, MoonIcon } from '../icons'
 
-// Both route sets live behind one rail: Person 1's command-center routes and
-// Person 2's intelligence routes. The dev-only `/styleguide` route (App.tsx)
-// is deliberately not linked here — the demo runs the dev server, so a link
-// would show judges a component catalogue. Open it by URL when checking design.
+// All colors come from CSS variables — the sidebar automatically
+// uses the light palette in light mode and the dark palette in dark mode.
+// Light mode: white sidebar with teal accent.
+// Dark mode:  logo-face (#09141A) with neon mint accent.
+
 const links = [
-  { to: '/', label: 'OPS', icon: '◈', title: 'Command Center' },
-  { to: '/fleet', label: 'FLEET', icon: '⬡', title: 'Fleet' },
-  { to: '/disruptions', label: 'SHOCK', icon: '⚡', title: 'Supply Shock Response' },
-  { to: '/incidents', label: 'ALERT', icon: '◉', title: 'Incidents' },
-  { to: '/simulation', label: 'SIM', icon: '▶', title: 'Simulation' },
-  { to: '/model', label: 'MODEL', icon: '◫', title: 'Mathematical Model' },
-  { to: '/optimization', label: 'OPT', icon: '◎', title: 'Optimization' },
-  { to: '/analytics', label: 'LOSS', icon: '▤', title: 'Food-Loss Analytics' },
-  { to: '/inventory', label: 'INV', icon: '▦', title: 'Inventory' },
-  { to: '/comparison', label: 'CMP', icon: '⇄', title: 'Scenario Comparison' },
-  { to: '/map', label: 'MAP', icon: '▧', title: 'Fleet Map' },
+  { to: '/ops',         label: 'OPS',    Icon: GridIcon,     title: 'Command Center' },
+  { to: '/disruptions', label: 'SHOCK',  Icon: BoltIcon,     title: 'Supply Shock Response' },
+  { to: '/fleet',       label: 'FLEET',  Icon: TruckIcon,    title: 'Fleet & Vessels' },
+  { to: '/impact',      label: 'IMPACT', Icon: BarChartIcon, title: 'Impact & History' },
 ]
 
 export function Sidebar() {
   const { theme, toggleTheme } = useTheme()
+
   return (
-    <aside className="w-14 bg-base border-r border-border flex flex-col items-center py-4 gap-1 shrink-0 overflow-y-auto">
+    <aside style={{
+      width: 64,
+      background: 'var(--color-sidebar)',
+      borderRight: '1px solid var(--color-sidebar-border)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      paddingTop: 12,
+      paddingBottom: 12,
+      flexShrink: 0,
+      overflowY: 'auto',
+      transition: 'background 0.2s, border-color 0.2s',
+    }}>
+
+      {/* Brand mark — clicking always returns to the home page */}
       <NavLink
         to="/"
-        title="GCC Food Resilience · Command Center"
-        aria-label="GCC Food Resilience home"
-        className="mb-4 rounded-md outline-none focus-visible:shadow-focus-halo"
+        title="HISN — home"
+        aria-label="HISN home"
+        style={{ marginBottom: 18, display: 'block', outline: 'none' }}
       >
-        <BrandMark size={32} />
+        <BrandMark size={38} />
       </NavLink>
-      {links.map(({ to, label, icon, title }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end
-          title={title}
-          className={({ isActive }) =>
-            `w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-sm transition-colors ${
-              isActive
-                ? 'bg-elevated text-primary'
-                : 'text-text-secondary hover:text-text-primary hover:bg-elevated'
-            }`
-          }
-        >
-          <span className="text-sm leading-none">{icon}</span>
-          <span className="text-[9px] tracking-[0.06em] font-medium leading-none">{label}</span>
-        </NavLink>
-      ))}
-      {/* Theme applies app-wide, so the toggle lives in the rail, on every page. */}
+
+      {/* Nav items */}
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', padding: '0 6px' }}>
+        {links.map(({ to, label, Icon, title }) => (
+          <NavLink
+            key={to}
+            to={to}
+            title={title}
+            style={({ isActive }) => ({
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              padding: '9px 4px',
+              borderRadius: 7,
+              textDecoration: 'none',
+              transition: 'background 0.12s',
+              background: isActive ? 'var(--color-sidebar-active-bg)' : 'transparent',
+              color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
+            })}
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  size={17}
+                  style={{
+                    color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
+                    opacity: isActive ? 1 : 0.65,
+                    transition: 'color 0.12s, opacity 0.12s',
+                  }}
+                />
+                <span style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 8.5,
+                  fontWeight: 600,
+                  letterSpacing: '0.08em',
+                  color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
+                  opacity: isActive ? 1 : 0.65,
+                  transition: 'color 0.12s, opacity 0.12s',
+                }}>
+                  {label}
+                </span>
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      {/* Spacer */}
+      <div style={{ flex: 1 }} />
+
+      {/* Theme toggle */}
       <button
         type="button"
         onClick={toggleTheme}
         title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
         aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        className="mt-auto w-10 h-10 flex flex-col items-center justify-center gap-0.5 rounded-sm text-text-secondary hover:text-text-primary hover:bg-elevated transition-colors outline-none focus-visible:shadow-focus-halo"
+        style={{
+          width: 44,
+          height: 36,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 3,
+          borderRadius: 7,
+          border: 'none',
+          background: 'transparent',
+          cursor: 'pointer',
+          color: 'var(--color-sidebar-text)',
+          opacity: 0.6,
+          transition: 'opacity 0.12s, background 0.12s',
+        }}
+        onMouseEnter={e => {
+          const b = e.currentTarget as HTMLButtonElement
+          b.style.opacity = '1'
+          b.style.background = 'var(--color-sidebar-active-bg)'
+        }}
+        onMouseLeave={e => {
+          const b = e.currentTarget as HTMLButtonElement
+          b.style.opacity = '0.6'
+          b.style.background = 'transparent'
+        }}
       >
-        <span className="text-sm leading-none">{theme === 'dark' ? '☀' : '☾'}</span>
-        <span className="text-[9px] tracking-[0.06em] font-medium leading-none">{theme === 'dark' ? 'LIGHT' : 'DARK'}</span>
+        {theme === 'dark'
+          ? <SunIcon  size={15} style={{ color: 'var(--color-sidebar-text)' }} />
+          : <MoonIcon size={15} style={{ color: 'var(--color-sidebar-text)' }} />
+        }
+        <span style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 8,
+          fontWeight: 600,
+          letterSpacing: '0.07em',
+          color: 'var(--color-sidebar-text)',
+        }}>
+          {theme === 'dark' ? 'LIGHT' : 'DARK'}
+        </span>
       </button>
     </aside>
   )

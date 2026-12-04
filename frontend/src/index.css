@@ -1,28 +1,62 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 @theme {
-  /* ── Daylight-first surface tokens (GCC Food Resilience Command Center) ── */
-  --color-base: #F6F7F9;
+  /*
+   * HISN حصن — colors extracted directly from the logo:
+   *   Logo hex face:   #0D1A20  (deep navy-teal → sidebar, dark text)
+   *   Logo neon icon:  #2FE4CA  (bright mint  → dark-mode primary, active accents)
+   *   Logo border:     #0C8FA5  (mid teal     → light-mode primary)
+   * Status colors are universal (green/amber/red) and not brand-derived.
+   */
+
+  /* Light mode surfaces */
+  --color-base: #F0FAFA;
   --color-surface: #FFFFFF;
-  --color-elevated: #EEF1F6;
-  --color-primary: #0B5FFF;
-  --color-primary-dim: #0046CC;
-  --color-primary-soft: #EBF2FF;
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #334155;
-  --color-text-muted: #475569;
-  --color-risk-low: #0D9488;
-  --color-risk-medium: #D97706;
-  --color-risk-high: #EA580C;
-  --color-risk-critical: #DC2626;
-  --color-border: #D5DCE6;
+  --color-elevated: #E3F5F7;
+
+  /* Navigation — light mode: clean white sidebar with teal accents */
+  --color-sidebar: #FFFFFF;
+  --color-sidebar-border: #C2E8ED;
+  --color-sidebar-text: #5A8290;
+  --color-sidebar-active-bg: rgba(12,143,165,0.08);
+  --color-sidebar-active-text: #0C8FA5;
+
+  /* Primary action (teal, light mode) — midpoint of the logo border gradient */
+  --color-primary: #0C8FA5;
+  --color-primary-dim: #0A7A8E;
+  --color-primary-soft: #E0F7FA;
+
+  /* Accent — cooler blue (vessels, ports) */
+  --color-accent: #0D6EBD;
+
+  /* Text — the logo hex face is dark enough for body text */
+  --color-text-primary: #0D1A20;
+  --color-text-secondary: #3D6670;
+  --color-text-muted: #5A8290;
+
+  /* Borders */
+  --color-border: #C2E8ED;
   --color-on-accent: #FFFFFF;
 
-  /* ── Fonts: Space Grotesk (headings) · Plus Jakarta Sans (body) · IBM Plex Mono (metrics) ── */
-  --font-display: "Space Grotesk", Inter, sans-serif;
-  --font-sans: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  /* Logo-extracted ramp (used in BrandMark + sidebar active states) */
+  --logo-neon:    #2FE4CA;   /* exact icon color */
+  --logo-face:    #0D1A20;   /* exact hex face */
+  --logo-border:  #0C8FA5;   /* mid-gradient */
+
+  /* Lagoon ramp — derived from the logo's gradient arc */
+  --lagoon-50:  #E0F7FA;
+  --lagoon-200: #B2EEF4;
+  --lagoon-300: #2FE4CA;
+  --lagoon-400: #22D3EE;
+  --lagoon-500: #0C9BAD;
+  --lagoon-600: #0C8FA5;
+  --lagoon-800: #0A5C6C;
+  --lagoon-900: #0D1A20;
+
+  /* ── Fonts: Rubik (headings/UI chrome) · Roboto (body) · Roboto Mono (telemetry/IDs) ── */
+  --font-display: "Rubik", sans-serif;
+  --font-sans: "Roboto", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", monospace;
 
   --text-display: 30px;
   --text-h1: 22px;
@@ -158,31 +192,45 @@
 }
 
 :root {
-  --color-border-strong: #94A3B8;
-  --color-route-1: #0B5FFF;
-  --color-route-2: #7C3AED;
-  --color-route-3: #D97706;
+  --color-border-strong: #7ABEC9;
+  --color-route-1: #0C8FA5;
+  --color-route-2: #0D6EBD;
+  --color-route-3: #F59E0B;
 }
 
-/* ── Dark mode (optional override — toggle still works) ──────────────────── */
+/*
+ * Dark mode = the logo itself.
+ * Logo hex face (#0D1A20) → page background.
+ * Logo neon icon (#2FE4CA) → primary action color.
+ * Result: opening the app in dark mode looks like the logo.
+ */
 [data-theme="dark"] {
-  --color-base: #0c1825;
-  --color-surface: #162338;
-  --color-elevated: #1e3048;
-  --color-primary: #00c8e0;
-  --color-primary-dim: #0090a8;
-  --color-text-primary: #c9d6e8;
-  --color-text-secondary: #8fa8c8;
-  --color-risk-low: #22d4b0;
-  --color-risk-medium: #fbbf24;
-  --color-risk-high: #fb923c;
-  --color-risk-critical: #f87171;
-  --color-border: #2d4160;
-  --color-on-accent: #0c1825;
-  --color-border-strong: #3d5476;
-  --color-route-1: #3987e5;
-  --color-route-2: #d55181;
-  --color-route-3: #c98500;
+  --color-base: #0D1A20;
+  --color-surface: #0F2228;
+  --color-elevated: #152C34;
+  /* Navigation — dark mode: logo hex face, neon accents */
+  --color-sidebar: #09141A;
+  --color-sidebar-border: #1D3B45;
+  --color-sidebar-text: #5CAAB5;
+  --color-sidebar-active-bg: rgba(47,228,202,0.12);
+  --color-sidebar-active-text: #2FE4CA;
+  --color-primary: #2FE4CA;
+  --color-primary-dim: #22D3BC;
+  --color-primary-soft: #0D2A30;
+  --color-accent: #5BA4E5;
+  --color-text-primary: #CCF0F3;
+  --color-text-secondary: #7BBEC9;
+  --color-text-muted: #507C85;
+  --color-risk-low: #34D399;
+  --color-risk-medium: #FBBF24;
+  --color-risk-high: #FB923C;
+  --color-risk-critical: #FB7185;
+  --color-border: #1D3B45;
+  --color-on-accent: #0D1A20;
+  --color-border-strong: #2A5060;
+  --color-route-1: #2FE4CA;
+  --color-route-2: #5BA4E5;
+  --color-route-3: #FBBF24;
 
   --color-provenance-measured-dot: #3987e5;
   --color-provenance-measured-fg: #8fb8f2;
@@ -195,19 +243,40 @@
   --color-provenance-finance-dot: #c98500;
   --color-provenance-finance-fg: #e8b85a;
 
-  --color-status-safe-tint: #1e3048;
-  --color-status-warning-tint: #1e3048;
-  --color-status-critical-tint: #1e3048;
-  --color-provenance-measured-fill: #1e3048;
-  --color-provenance-calculated-fill: #1e3048;
-  --color-provenance-predicted-fill: #1e3048;
-  --color-provenance-recommended-fill: #1e3048;
-  --color-provenance-finance-fill: #1e3048;
+  --color-status-safe-tint: #0E2D36;
+  --color-status-warning-tint: #0E2D36;
+  --color-status-critical-tint: #0E2D36;
+  --color-provenance-measured-fill: #0E2D36;
+  --color-provenance-calculated-fill: #0E2D36;
+  --color-provenance-predicted-fill: #0E2D36;
+  --color-provenance-recommended-fill: #0E2D36;
+  --color-provenance-finance-fill: #0E2D36;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* ── Hide all scrollbars — keep scrollability ────────────────────────────── */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* ── App mode: fixed-height dashboard layout ─────────────────────────────── */
 html, body { height: 100%; }
+
+/* ── Landing mode: natural browser scroll (toggled by AppShell useEffect) ── */
+html[data-page="landing"],
+html[data-page="landing"] body {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+/* #root has display:flex for the dashboard — override to block for landing */
+html[data-page="landing"] #root {
+  height: auto;
+  min-height: 100%;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
 
 body {
   font-family: var(--font-sans);
@@ -217,7 +286,38 @@ body {
   line-height: 1.55;
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ── Shared button primitives ─────────────────────────────────────────────── */
+.btn-primary {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: var(--color-primary);
+  color: #fff;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover:not(:disabled) { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-ghost {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-primary);
+  transition: background 0.12s, border-color 0.12s;
+}
+.btn-ghost:hover { background: var(--color-elevated); border-color: var(--color-text-secondary); }
 
 #root { height: 100%; display: flex; }
 
@@ -305,4 +405,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes hisn-spin {
+  from { transform: rotate(0deg); transform-origin: 32px 32px; }
+  to   { transform: rotate(360deg); transform-origin: 32px 32px; }
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+@keyframes bar-fill-in {
+  from { width: 0 !important; }
 }

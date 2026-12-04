@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
-import Button from '../design/Button'
 import ProvenanceBadge from '../design/ProvenanceBadge'
 import { PageHeader } from '../components/layout/PageHeader'
+import { CheckIcon, CloseIcon } from '../components/icons'
+import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import {
   useApprove,
   useDisruptions,
@@ -13,221 +14,175 @@ import {
   type ResponseOption,
 } from '../api/hooks/useDisruptions'
 
-// ── Status helpers ────────────────────────────────────────────────────────────
+// ── Status ────────────────────────────────────────────────────────────────────
 
 const STATUS_LABEL: Record<DisruptionStatus, string> = {
-  DETECTED: 'Detected',
-  SIMULATING: 'Simulating…',
-  PENDING_REVIEW: 'Pending Review',
-  APPROVED: 'Approved',
-  EXECUTING: 'Executing',
-  VERIFYING: 'Verifying',
-  RESOLVED: 'Resolved',
-  REJECTED: 'Rejected',
+  DETECTED: 'Detected', SIMULATING: 'Simulating', PENDING_REVIEW: 'Pending review',
+  APPROVED: 'Approved', EXECUTING: 'Executing', VERIFYING: 'Verifying',
+  RESOLVED: 'Resolved', REJECTED: 'Rejected',
 }
 
-const STATUS_COLOR: Record<DisruptionStatus, string> = {
-  DETECTED: 'bg-[#EBF2FF] text-[#0B5FFF] border-[#0B5FFF]/30',
-  SIMULATING: 'bg-[#F3EFFF] text-[#7C3AED] border-[#7C3AED]/30',
-  PENDING_REVIEW: 'bg-[#FEF3C7] text-[#D97706] border-[#D97706]/30',
-  APPROVED: 'bg-[#CCFBF1] text-[#0D9488] border-[#0D9488]/30',
-  EXECUTING: 'bg-[#CCFBF1] text-[#0D9488] border-[#0D9488]/30',
-  VERIFYING: 'bg-[#CCFBF1] text-[#0D9488] border-[#0D9488]/30',
-  RESOLVED: 'bg-[#EEF1F6] text-[#334155] border-[#D5DCE6]',
-  REJECTED: 'bg-[#FEE2E2] text-[#DC2626] border-[#DC2626]/30',
+function statusColor(s: DisruptionStatus): string {
+  switch (s) {
+    case 'DETECTED': return 'var(--color-primary)'
+    case 'SIMULATING': case 'PENDING_REVIEW': return 'var(--color-risk-medium)'
+    case 'APPROVED': case 'EXECUTING': case 'VERIFYING': return 'var(--color-risk-low)'
+    case 'REJECTED': return 'var(--color-risk-critical)'
+    default: return 'var(--color-text-secondary)'
+  }
 }
 
-function severityColor(sev: number) {
-  if (sev >= 80) return { bg: '#FEE2E2', text: '#DC2626', label: 'CRITICAL' }
-  if (sev >= 60) return { bg: '#FFEDD5', text: '#EA580C', label: 'HIGH' }
-  if (sev >= 40) return { bg: '#FEF3C7', text: '#D97706', label: 'MEDIUM' }
-  return { bg: '#CCFBF1', text: '#0D9488', label: 'LOW' }
+function severityLabel(sev: number): { label: string; color: string } {
+  if (sev >= 80) return { label: 'Critical', color: 'var(--color-risk-critical)' }
+  if (sev >= 60) return { label: 'High',     color: 'var(--color-risk-high)' }
+  if (sev >= 40) return { label: 'Medium',   color: 'var(--color-risk-medium)' }
+  return          { label: 'Low',       color: 'var(--color-risk-low)' }
 }
 
-const WORKFLOW_STAGES: DisruptionStatus[] = [
-  'DETECTED', 'SIMULATING', 'PENDING_REVIEW', 'EXECUTING', 'VERIFYING', 'RESOLVED',
-]
+const STAGES: DisruptionStatus[] = ['DETECTED', 'SIMULATING', 'PENDING_REVIEW', 'EXECUTING', 'VERIFYING', 'RESOLVED']
 
 function WorkflowStepper({ status }: { status: DisruptionStatus }) {
-  const current = WORKFLOW_STAGES.indexOf(status)
-  const isRejected = status === 'REJECTED'
+  const idx = STAGES.indexOf(status)
   return (
-    <div className="flex items-center gap-1 overflow-x-auto pb-1 flex-wrap">
-      {WORKFLOW_STAGES.map((stage, i) => {
-        const done = i < current
-        const active = i === current && !isRejected
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+      {STAGES.map((stage, i) => {
+        const done   = i < idx
+        const active = i === idx && status !== 'REJECTED'
+        const col = done ? 'var(--color-risk-low)' : active ? 'var(--color-primary)' : 'var(--color-border)'
         return (
-          <div key={stage} className="flex items-center gap-1 shrink-0">
-            <div className={[
-              'h-1.5 w-1.5 rounded-full',
-              done ? 'bg-[#0D9488]' : active ? 'bg-[#0B5FFF]' : 'bg-[#D5DCE6]',
-            ].join(' ')} />
-            <span className={[
-              'font-mono text-[9px] uppercase tracking-widest',
-              done ? 'text-[#0D9488]' : active ? 'text-[#0B5FFF] font-semibold' : 'text-[#94A3B8]',
-            ].join(' ')}>
+          <div key={stage} style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+            <span style={{ width: 5, height: 5, borderRadius: '50%', background: col, display: 'inline-block' }} />
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: active ? 'var(--color-primary)' : col, fontWeight: active ? 600 : 400 }}>
               {STATUS_LABEL[stage]}
             </span>
-            {i < WORKFLOW_STAGES.length - 1 && (
-              <span className="mx-0.5 text-[8px] text-[#D5DCE6]">›</span>
-            )}
+            {i < STAGES.length - 1 && <span style={{ color: 'var(--color-border)', fontSize: 9 }}>›</span>}
           </div>
         )
       })}
-      {isRejected && (
-        <div className="flex items-center gap-1 ml-2">
-          <div className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-          <span className="font-mono text-[9px] uppercase tracking-widest text-[#DC2626] font-semibold">
-            Rejected
-          </span>
-        </div>
+      {status === 'REJECTED' && (
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-risk-critical)', fontWeight: 600, marginLeft: 4 }}>
+          Rejected
+        </span>
       )}
     </div>
   )
 }
 
-// ── Disruption Alert Card ─────────────────────────────────────────────────────
+// ── Disruption card ───────────────────────────────────────────────────────────
 
-function DisruptionAlertCard({
-  event,
-  selected,
-  onClick,
-}: {
-  event: DisruptionEvent
-  selected: boolean
-  onClick: () => void
+function DisruptionCard({ event, selected, onClick }: {
+  event: DisruptionEvent; selected: boolean; onClick: () => void
 }) {
-  const sev = severityColor(event.severity)
+  const sev = severityLabel(event.severity)
   return (
     <button
       type="button"
       onClick={onClick}
-      className={[
-        'w-full text-left rounded-lg border p-3 transition-all cursor-pointer',
-        selected
-          ? 'border-[#0B5FFF] bg-[#EBF2FF] shadow-sm'
-          : 'border-[#D5DCE6] bg-white hover:border-[#94A3B8] hover:shadow-sm',
-      ].join(' ')}
+      style={{
+        width: '100%', textAlign: 'left',
+        borderRadius: 6,
+        border: `1px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}`,
+        background: selected ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+        padding: '11px 13px',
+        cursor: 'pointer',
+        transition: 'border-color 0.12s, background 0.12s',
+      }}
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <span
-          className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-widest font-mono"
-          style={{ backgroundColor: sev.bg, color: sev.text }}
-        >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
+        {/* Severity */}
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: sev.color }}>
           {sev.label}
         </span>
-        <span className={[
-          'rounded border px-1.5 py-0.5 text-[9px] font-medium font-mono',
-          STATUS_COLOR[event.status],
-        ].join(' ')}>
+        {/* Status */}
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: statusColor(event.status) }}>
           {STATUS_LABEL[event.status]}
         </span>
       </div>
-      <p className="text-[13px] font-semibold text-[#0F172A] leading-snug mb-1 line-clamp-2">
+
+      <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 3px', lineHeight: 1.3 }}>
         {event.title}
       </p>
-      <p className="text-[11px] text-[#334155] mb-2">{event.region} · {event.eventType.replace(/_/g, ' ')}</p>
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1">
-          <span className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest">P50</span>
-          <span className="text-[11px] font-mono font-semibold text-[#7C3AED]">{event.p50DelayHours}h</span>
-          <ProvenanceBadge kind="predicted" compact />
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest">P90</span>
-          <span className="text-[11px] font-mono font-semibold text-[#7C3AED]">{event.p90DelayHours}h</span>
-        </div>
-        <div className="ml-auto">
-          <span className="text-[9px] font-mono text-[#64748B]">
-            {Math.round(event.confidence * 100)}% conf.
-          </span>
-        </div>
+      <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', margin: '0 0 8px' }}>
+        {event.region} · {event.eventType.replace(/_/g, ' ')}
+      </p>
+
+      <div style={{ display: 'flex', gap: 12 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+          <span style={{ color: 'var(--color-text-secondary)' }}>P50 </span>
+          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{event.p50DelayHours}h</span>
+        </span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+          <span style={{ color: 'var(--color-text-secondary)' }}>P90 </span>
+          <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{event.p90DelayHours}h</span>
+        </span>
+        <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
+          {Math.round(event.confidence * 100)}% conf.
+        </span>
       </div>
     </button>
   )
 }
 
-// ── Response Option Card ──────────────────────────────────────────────────────
+// ── Option card ───────────────────────────────────────────────────────────────
 
 const ACTION_LABEL: Record<string, string> = {
-  CONTINUE: 'Continue',
-  REROUTE: 'Reroute',
-  PRIORITY_DELIVERY: 'Priority Delivery',
-  RELEASE_RESERVE: 'Release Reserve',
-  LOCAL_RAMP_UP: 'Local Ramp-Up',
-  DISPOSE: 'Dispose',
-}
-const ACTION_ICON: Record<string, string> = {
-  CONTINUE: '→',
-  REROUTE: '⤴',
-  PRIORITY_DELIVERY: '⚡',
-  RELEASE_RESERVE: '🏭',
-  LOCAL_RAMP_UP: '🌱',
-  DISPOSE: '⛔',
+  CONTINUE: 'Continue', REROUTE: 'Reroute', PRIORITY_DELIVERY: 'Priority Delivery',
+  RELEASE_RESERVE: 'Release Reserve', LOCAL_RAMP_UP: 'Local Ramp-Up', DISPOSE: 'Dispose',
 }
 
-function OptionCard({
-  option,
-  selected,
-  onSelect,
-  disabled,
-}: {
-  option: ResponseOption
-  selected: boolean
-  onSelect: () => void
-  disabled: boolean
+function OptionCard({ option, selected, onSelect, disabled }: {
+  option: ResponseOption; selected: boolean; onSelect: () => void; disabled: boolean
 }) {
+  const off = disabled || !option.feasible
   return (
     <button
       type="button"
-      onClick={disabled || !option.feasible ? undefined : onSelect}
-      disabled={disabled || !option.feasible}
-      className={[
-        'w-full text-left rounded-lg border p-3 transition-all',
-        !option.feasible
-          ? 'opacity-40 cursor-not-allowed border-[#D5DCE6] bg-[#F6F7F9]'
-          : selected
-            ? 'border-[#0B5FFF] bg-[#EBF2FF] shadow-sm'
-            : 'border-[#D5DCE6] bg-white hover:border-[#0B5FFF]/50 cursor-pointer',
-      ].join(' ')}
+      onClick={off ? undefined : onSelect}
+      disabled={off}
+      style={{
+        width: '100%', textAlign: 'left',
+        borderRadius: 6, padding: '10px 12px',
+        border: `1px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}`,
+        background: selected ? 'var(--color-primary-soft)' : 'var(--color-surface)',
+        cursor: off ? 'not-allowed' : 'pointer',
+        opacity: !option.feasible ? 0.4 : 1,
+        transition: 'border-color 0.12s',
+      }}
     >
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="flex items-center gap-2">
-          <span className="text-sm">{ACTION_ICON[option.action_verb] ?? '·'}</span>
-          <span className="text-[12px] font-semibold text-[#0F172A]">
-            {ACTION_LABEL[option.action_verb] ?? option.action_verb}
-          </span>
-          {!option.feasible && (
-            <span className="text-[9px] font-mono text-[#94A3B8] uppercase">Not Feasible</span>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: option.feasible ? 6 : 0 }}>
+        <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, color: 'var(--color-text-primary)' }}>
+          {ACTION_LABEL[option.action_verb] ?? option.action_verb}
+        </span>
+        <div style={{ display: 'flex', gap: 6 }}>
           {option.qa_signoff_required && option.feasible && (
-            <span className="rounded border border-[#EA580C]/40 bg-[#FFEDD5] px-1.5 py-0.5 text-[9px] font-mono text-[#EA580C]">
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 600, color: 'var(--color-risk-high)', background: 'var(--color-elevated)', padding: '2px 6px', borderRadius: 3 }}>
               QA
             </span>
           )}
-          {selected && <span className="text-[#0B5FFF]">●</span>}
+          {!option.feasible && (
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)' }}>Not feasible</span>
+          )}
+          {selected && <span style={{ color: 'var(--color-primary)', fontFamily: 'var(--font-mono)', fontSize: 11 }}>●</span>}
         </div>
       </div>
       {option.feasible && (
-        <div className="flex items-center gap-4 mt-1">
-          <div className="flex items-center gap-1">
-            <span className="text-[9px] text-[#64748B] font-mono">Saved</span>
-            <span className="text-[11px] font-mono font-semibold text-[#0D9488]">
+        <div style={{ display: 'flex', gap: 16 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Saved </span>
+            <span style={{ fontWeight: 600, color: 'var(--color-risk-low)' }}>
               {option.food_saved_kg > 0 ? `${option.food_saved_kg.toLocaleString()} kg` : '—'}
             </span>
+          </span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+            <span style={{ color: 'var(--color-text-secondary)' }}>Cost </span>
+            <span style={{ fontWeight: 600 }}>{option.cost_qar > 0 ? `${option.cost_qar.toLocaleString()} QAR` : 'Free'}</span>
+          </span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+            <span style={{ color: 'var(--color-text-secondary)' }}>ETA </span>
+            <span style={{ fontWeight: 600 }}>{option.eta_hours}h</span>
+          </span>
+          <div style={{ marginLeft: 'auto' }}>
             <ProvenanceBadge kind="recommended" compact />
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="text-[9px] text-[#64748B] font-mono">Cost</span>
-            <span className="text-[11px] font-mono font-semibold text-[#334155]">
-              {option.cost_qar > 0 ? `${option.cost_qar.toLocaleString()} QAR` : 'Free'}
-            </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="text-[9px] text-[#64748B] font-mono">ETA</span>
-            <span className="text-[11px] font-mono font-semibold text-[#334155]">{option.eta_hours}h</span>
           </div>
         </div>
       )}
@@ -235,138 +190,128 @@ function OptionCard({
   )
 }
 
-// ── HITL Approval Drawer ──────────────────────────────────────────────────────
+// ── HITL drawer ───────────────────────────────────────────────────────────────
 
-function HITLApprovalDrawer({ event }: { event: DisruptionEvent }) {
+function HITLDrawer({ event }: { event: DisruptionEvent }) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
   const [rationale, setRationale] = useState('')
   const [qaInspector, setQaInspector] = useState('')
   const simulate = useSimulate()
-  const approve = useApprove()
+  const approve  = useApprove()
 
-  const result = event.simulationResult
-  const options = result?.options ?? []
-  const selectedOption = options.find(o => o.option_id === selectedOptionId) ?? null
-  const qaRequired = selectedOption?.qa_signoff_required ?? false
+  const result     = event.simulationResult
+  const options    = result?.options ?? []
+  const selected   = options.find(o => o.option_id === selectedOptionId) ?? null
+  const qaRequired = selected?.qa_signoff_required ?? false
   const isReadOnly = ['EXECUTING', 'VERIFYING', 'RESOLVED', 'REJECTED'].includes(event.status)
+  const sev        = severityLabel(event.severity)
 
-  const sev = severityColor(event.severity)
+  const sectionHead = (text: string) => (
+    <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', margin: '0 0 10px', fontWeight: 500 }}>
+      {text}
+    </p>
+  )
+
+  const divider = <div style={{ height: 1, background: 'var(--color-border)', margin: '0' }} />
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%', borderRadius: 6, padding: '7px 10px',
+    border: '1px solid var(--color-border)', background: 'var(--color-elevated)',
+    color: 'var(--color-text-primary)', fontFamily: 'var(--font-sans)', fontSize: 12,
+    outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.12s',
+  }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-white border-l-2 border-[#0B5FFF]/30">
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--color-surface)' }}>
       {/* Header */}
-      <div className="flex-shrink-0 px-5 pt-4 pb-3 border-b border-[#D5DCE6]">
-        <div className="flex items-center gap-2 mb-1">
-          <span
-            className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-widest font-mono"
-            style={{ backgroundColor: sev.bg, color: sev.text }}
-          >
-            {sev.label}
-          </span>
-          <span className="text-[9px] text-[#64748B] font-mono">Severity {event.severity}/100</span>
+      <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid var(--color-border)', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: sev.color }}>{sev.label}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>·  {event.severity}/100</span>
         </div>
-        <h2 className="text-[15px] font-bold text-[#0F172A] leading-snug mb-2">{event.title}</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--color-text-primary)', margin: '0 0 10px', lineHeight: 1.3 }}>
+          {event.title}
+        </h2>
         <WorkflowStepper status={event.status} />
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div style={{ flex: 1, overflowY: 'auto' }}>
         {/* Evidence */}
-        <div className="px-5 py-4 border-b border-[#EEF1F6]">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B] mb-2">Evidence</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
-            <span className="text-[#64748B]">Region</span>
-            <span className="font-medium text-[#0F172A]">{event.region}</span>
-            <span className="text-[#64748B]">Type</span>
-            <span className="font-medium text-[#0F172A]">{event.eventType.replace(/_/g, ' ')}</span>
-            <span className="text-[#64748B]">Confidence</span>
-            <div className="flex items-center gap-1">
-              <span className="font-mono font-semibold text-[#0F172A]">
-                {Math.round(event.confidence * 100)}%
-              </span>
-              <ProvenanceBadge kind="predicted" compact />
-            </div>
-            <span className="text-[#64748B]">Ambient</span>
-            <div className="flex items-center gap-1">
-              <span className="font-mono font-semibold text-[#EA580C]">{event.ambientTempC}°C</span>
-              <ProvenanceBadge kind="measured" compact />
-            </div>
+        <div style={{ padding: '14px 20px' }}>
+          {sectionHead('Evidence')}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 16px' }}>
+            {[
+              { l: 'Region',     v: event.region },
+              { l: 'Type',       v: event.eventType.replace(/_/g, ' ') },
+              { l: 'Confidence', v: `${Math.round(event.confidence * 100)}%` },
+              { l: 'Ambient',    v: `${event.ambientTempC}°C`, accent: 'var(--color-risk-high)' },
+            ].map(({ l, v, accent }) => (
+              <div key={l}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 1 }}>{l}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, color: accent ?? 'var(--color-text-primary)' }}>{v}</div>
+              </div>
+            ))}
           </div>
           {event.sourceUrl && (
-            <a
-              href={event.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 block text-[11px] text-[#0B5FFF] underline underline-offset-2 truncate"
-            >
+            <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: 8, fontSize: 11, color: 'var(--color-primary)', wordBreak: 'break-all', fontFamily: 'var(--font-mono)' }}>
               {event.sourceUrl}
             </a>
           )}
         </div>
+        {divider}
 
-        {/* Uncertainty band */}
-        <div className="px-5 py-4 border-b border-[#EEF1F6]">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B] mb-2">
-            Delay Uncertainty Band
-          </p>
-          <div className="flex items-start gap-6 flex-wrap">
-            <div>
-              <p className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest">P50 Delay</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-[20px] font-mono font-bold text-[#7C3AED]">{event.p50DelayHours}h</span>
-                <ProvenanceBadge kind="predicted" />
-              </div>
-            </div>
-            <div>
-              <p className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest">P90 Delay</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-[20px] font-mono font-bold text-[#7C3AED]">{event.p90DelayHours}h</span>
-                <ProvenanceBadge kind="predicted" />
-              </div>
-            </div>
-            {result?.daysOfCover != null && (
-              <div>
-                <p className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest">Days of Cover</p>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[20px] font-mono font-bold text-[#0D9488]">{result.daysOfCover}</span>
-                  <ProvenanceBadge kind="calculated" />
+        {/* Delay bands */}
+        <div style={{ padding: '14px 20px' }}>
+          {sectionHead('Delay uncertainty band')}
+          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+            {[
+              { lbl: 'P50 delay', val: `${event.p50DelayHours}h` },
+              { lbl: 'P90 delay', val: `${event.p90DelayHours}h` },
+              ...(result?.daysOfCover != null ? [{ lbl: 'Days of cover', val: `${result.daysOfCover}d` }] : []),
+            ].map(({ lbl, val }) => (
+              <div key={lbl}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 3 }}>{lbl}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: 'var(--color-text-primary)' }}>{val}</span>
+                  <ProvenanceBadge kind="predicted" />
                 </div>
               </div>
-            )}
+            ))}
           </div>
         </div>
+        {divider}
 
-        {/* Response options */}
-        <div className="px-5 py-4 border-b border-[#EEF1F6]">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B]">
-              Response Options
-            </p>
+        {/* Options */}
+        <div style={{ padding: '14px 20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+            {sectionHead('Response options')}
             {options.length > 0 && (
-              <span className="text-[9px] font-mono text-[#64748B]">
-                {options.filter(o => o.feasible).length} feasible · ranked by food saved
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)', marginTop: -10 }}>
+                {options.filter(o => o.feasible).length} feasible
               </span>
             )}
           </div>
 
           {event.status === 'DETECTED' && (
-            <Button
+            <button
               onClick={() => simulate.mutate(event.eventId)}
               disabled={simulate.isPending}
-              className="w-full mb-3"
+              className="btn-primary"
+              style={{ width: '100%', marginBottom: 10 }}
             >
-              {simulate.isPending ? 'Simulating…' : '▶ Run Simulation'}
-            </Button>
+              {simulate.isPending ? 'Simulating…' : 'Run Simulation'}
+            </button>
           )}
 
           {event.status === 'SIMULATING' && (
-            <div className="flex items-center gap-2 py-6 justify-center">
-              <div className="h-4 w-4 rounded-full border-2 border-[#0B5FFF] border-t-transparent animate-spin" />
-              <span className="text-[12px] text-[#334155]">Running P50/P90 simulation…</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '24px 0', justifyContent: 'center' }}>
+              <LoadingSpinner size={28} />
+              <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-secondary)' }}>Running P50/P90 simulation…</span>
             </div>
           )}
 
           {options.length > 0 && (
-            <div className="flex flex-col gap-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
               {options.map(opt => (
                 <OptionCard
                   key={opt.option_id}
@@ -381,268 +326,218 @@ function HITLApprovalDrawer({ event }: { event: DisruptionEvent }) {
         </div>
 
         {/* Expected outcome */}
-        {selectedOption != null && selectedOption.food_saved_kg > 0 && (
-          <div className="px-5 py-4 border-b border-[#EEF1F6] bg-[#F6F7F9]">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B] mb-3">
-              Expected Outcome
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { label: 'Food Saved', value: `${selectedOption.food_saved_kg.toLocaleString()} kg`, color: '#0D9488' },
-                { label: 'DoC Gained', value: `+${selectedOption.days_of_cover_gained}d`, color: '#0369A1' },
-                { label: 'Cost (QAR)', value: selectedOption.cost_qar.toLocaleString(), color: '#334155' },
-              ].map(item => (
-                <div key={item.label} className="rounded-lg bg-white border border-[#D5DCE6] p-2.5">
-                  <p className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest mb-1">
-                    {item.label}
-                  </p>
-                  <p className="text-[15px] font-mono font-bold" style={{ color: item.color }}>
-                    {item.value}
-                  </p>
-                  <ProvenanceBadge kind="recommended" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Approval form */}
-        {!isReadOnly && options.length > 0 && (
-          <div className="px-5 py-4">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#64748B] mb-3">
-              Operator Decision
-            </p>
-
-            {qaRequired && (
-              <div className="mb-3 rounded-lg border border-[#EA580C]/40 bg-[#FFEDD5] px-3 py-2.5">
-                <p className="text-[11px] text-[#EA580C] font-semibold mb-1.5">
-                  ⚠ Physical QA inspection required before execution
-                </p>
-                <input
-                  type="text"
-                  placeholder="QA inspector name or badge ID"
-                  value={qaInspector}
-                  onChange={e => setQaInspector(e.target.value)}
-                  className="w-full rounded border border-[#EA580C]/30 bg-white px-2 py-1 text-[12px] text-[#0F172A] outline-none focus:border-[#EA580C]"
-                />
+        {selected?.food_saved_kg != null && selected.food_saved_kg > 0 && (
+          <>
+            {divider}
+            <div style={{ padding: '14px 20px', background: 'var(--color-elevated)' }}>
+              {sectionHead('Expected outcome')}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
+                {[
+                  { label: 'Food saved', value: `${selected.food_saved_kg.toLocaleString()} kg`, color: 'var(--color-risk-low)' },
+                  { label: 'DoC gained',  value: `+${selected.days_of_cover_gained}d`,           color: 'var(--color-primary)' },
+                  { label: 'Cost (QAR)',  value: selected.cost_qar.toLocaleString(),              color: 'var(--color-text-primary)' },
+                ].map(item => (
+                  <div key={item.label} style={{ background: 'var(--color-surface)', borderRadius: 6, border: '1px solid var(--color-border)', padding: '9px 11px' }}>
+                    <div style={{ fontFamily: 'var(--font-sans)', fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 3 }}>{item.label}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 15, fontWeight: 700, color: item.color }}>{item.value}</div>
+                  </div>
+                ))}
               </div>
-            )}
-
-            <textarea
-              rows={2}
-              placeholder="Add rationale (optional)…"
-              value={rationale}
-              onChange={e => setRationale(e.target.value)}
-              className="mb-3 w-full resize-none rounded-lg border border-[#D5DCE6] bg-[#F6F7F9] px-3 py-2 text-[12px] text-[#0F172A] placeholder-[#94A3B8] outline-none focus:border-[#0B5FFF] focus:bg-white transition-colors"
-            />
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (!selectedOption) return
-                  approve.mutate({
-                    event_id: event.eventId,
-                    option_id: selectedOption.option_id,
-                    action_verb: selectedOption.action_verb,
-                    decision: 'APPROVED',
-                    rationale: rationale || undefined,
-                    qa_inspected_by: qaRequired ? (qaInspector || 'QA-Officer-1') : undefined,
-                  })
-                }}
-                disabled={!selectedOption || approve.isPending || (qaRequired && !qaInspector)}
-                className="flex-1 rounded-md bg-[#0D9488] px-4 py-2.5 text-[12px] font-semibold text-white hover:bg-[#0F766E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {approve.isPending ? 'Recording…' : '✓ Approve'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  approve.mutate({
-                    event_id: event.eventId,
-                    option_id: selectedOption?.option_id,
-                    action_verb: selectedOption?.action_verb ?? 'NONE',
-                    decision: 'REJECTED',
-                    rationale: rationale || undefined,
-                  })
-                }}
-                disabled={approve.isPending}
-                className="flex-1 rounded-md bg-[#DC2626] px-4 py-2.5 text-[12px] font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-colors"
-              >
-                ✗ Reject
-              </button>
             </div>
-
-            {approve.isSuccess && (
-              <p className="mt-2 text-center text-[11px] text-[#0D9488] font-medium">
-                Decision recorded ·{' '}
-                <span className="font-mono text-[9px] text-[#64748B] uppercase tracking-widest">
-                  SIMULATED EXECUTION
-                </span>
-              </p>
-            )}
-          </div>
+          </>
         )}
 
-        {/* Completed state */}
-        {isReadOnly && (
-          <div className="px-5 py-8 text-center">
-            <div className="text-3xl mb-2">
-              {event.status === 'REJECTED' ? '✗' : '✓'}
+        {/* Approval */}
+        {!isReadOnly && options.length > 0 && (
+          <>
+            {divider}
+            <div style={{ padding: '14px 20px' }}>
+              {sectionHead('Operator decision')}
+
+              {qaRequired && (
+                <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 6, border: '1px solid var(--color-border)', background: 'var(--color-elevated)' }}>
+                  <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-high)', margin: '0 0 7px' }}>
+                    Physical QA inspection required
+                  </p>
+                  <input
+                    type="text"
+                    placeholder="Inspector name or badge ID"
+                    value={qaInspector}
+                    onChange={e => setQaInspector(e.target.value)}
+                    style={inputStyle}
+                    onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+                    onBlur={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
+                  />
+                </div>
+              )}
+
+              <textarea
+                rows={2}
+                placeholder="Add rationale (optional)…"
+                value={rationale}
+                onChange={e => setRationale(e.target.value)}
+                style={{ ...inputStyle, resize: 'none', marginBottom: 10, display: 'block' }}
+                onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+                onBlur={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
+              />
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  disabled={!selected || approve.isPending || (qaRequired && !qaInspector)}
+                  onClick={() => {
+                    if (!selected) return
+                    approve.mutate({ event_id: event.eventId, option_id: selected.option_id, action_verb: selected.action_verb, decision: 'APPROVED', rationale: rationale || undefined, qa_inspected_by: qaRequired ? (qaInspector || 'QA-Officer-1') : undefined })
+                  }}
+                  className="btn-primary"
+                  style={{ flex: 1, background: 'var(--color-risk-low)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+                >
+                  <CheckIcon size={14} />
+                  {approve.isPending ? 'Recording…' : 'Approve'}
+                </button>
+                <button
+                  type="button"
+                  disabled={approve.isPending}
+                  onClick={() => approve.mutate({ event_id: event.eventId, option_id: selected?.option_id, action_verb: selected?.action_verb ?? 'NONE', decision: 'REJECTED', rationale: rationale || undefined })}
+                  className="btn-primary"
+                  style={{ flex: 1, background: 'var(--color-risk-critical)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+                >
+                  <CloseIcon size={14} />
+                  Reject
+                </button>
+              </div>
+
+              {approve.isSuccess && (
+                <p style={{ marginTop: 8, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-risk-low)' }}>
+                  Decision recorded · SIMULATED EXECUTION
+                </p>
+              )}
             </div>
-            <p className="text-[13px] font-semibold text-[#0F172A]">
-              {event.status === 'REJECTED' ? 'Response Rejected' : `Status: ${STATUS_LABEL[event.status]}`}
+          </>
+        )}
+
+        {/* Completed */}
+        {isReadOnly && (
+          <div style={{ padding: '32px 20px', textAlign: 'center' }}>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 4px' }}>
+              {event.status === 'REJECTED' ? 'Response rejected' : STATUS_LABEL[event.status]}
             </p>
             {event.status !== 'REJECTED' && (
-              <p className="mt-1 text-[9px] font-mono text-[#64748B] uppercase tracking-widest">
-                SIMULATED EXECUTION — not a real operation
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)', margin: 0, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                Simulated execution — not a real operation
               </p>
             )}
           </div>
         )}
 
-        {/* OpenDecider read */}
+        {/* OpenDecider */}
         {result?.openDecider != null && (
-          <div className="mx-5 mb-4 rounded-lg border border-[#EEF1F6] bg-[#F6F7F9] p-3">
-            <p className="text-[9px] font-mono font-semibold text-[#64748B] uppercase tracking-widest mb-2">
-              OpenDecider System-1 Read
-            </p>
-            <div className="flex flex-wrap gap-3 text-[11px]">
-              {result.openDecider.recommendedAction && (
-                <span>
-                  <span className="text-[#64748B]">Action: </span>
-                  <span className="font-semibold text-[#0F172A]">{result.openDecider.recommendedAction}</span>
-                </span>
-              )}
-              {result.openDecider.actionConfidence != null && (
-                <span>
-                  <span className="text-[#64748B]">Conf: </span>
-                  <span className="font-semibold text-[#0F172A]">
-                    {Math.round(result.openDecider.actionConfidence * 100)}%
+          <>
+            {divider}
+            <div style={{ padding: '12px 20px' }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--color-text-secondary)', margin: '0 0 7px' }}>
+                OpenDecider System-1 Read
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {result.openDecider.recommendedAction && (
+                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11 }}>
+                    <span style={{ color: 'var(--color-text-secondary)' }}>Action: </span>
+                    <span style={{ fontWeight: 600 }}>{result.openDecider.recommendedAction}</span>
                   </span>
-                </span>
-              )}
-              {result.openDecider.needsHumanReview && (
-                <span className="text-[#D97706] font-semibold">Human review recommended</span>
-              )}
+                )}
+                {result.openDecider.actionConfidence != null && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+                    Conf: <span style={{ fontWeight: 600 }}>{Math.round(result.openDecider.actionConfidence * 100)}%</span>
+                  </span>
+                )}
+                {result.openDecider.needsHumanReview && (
+                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-medium)' }}>
+                    Human review recommended
+                  </span>
+                )}
+              </div>
+              <div style={{ marginTop: 5 }}><ProvenanceBadge kind="predicted" /></div>
             </div>
-            <ProvenanceBadge kind="predicted" className="mt-2" />
-          </div>
+          </>
         )}
       </div>
     </div>
   )
 }
 
-// ── Ingest Modal ──────────────────────────────────────────────────────────────
+// ── Ingest modal ──────────────────────────────────────────────────────────────
 
 function IngestModal({ onClose }: { onClose: () => void }) {
   const ingest = useIngestDisruption()
   const [form, setForm] = useState({
-    title: '',
-    event_type: 'port_congestion',
-    region: 'Qatar',
-    severity_0_100: 60,
-    confidence_0_1: 0.75,
-    p50_delay_hours: 12,
-    p90_delay_hours: 24,
-    affected_node_id: 'hamad_port',
-    source_url: '',
+    title: '', event_type: 'port_congestion', region: 'Qatar',
+    severity_0_100: 60, confidence_0_1: 0.75,
+    p50_delay_hours: 12, p90_delay_hours: 24,
+    affected_node_id: 'hamad_port', source_url: '',
   })
 
+  const inputStyle: React.CSSProperties = {
+    width: '100%', borderRadius: 6, padding: '7px 10px', boxSizing: 'border-box',
+    border: '1px solid var(--color-border)', background: 'var(--color-elevated)',
+    color: 'var(--color-text-primary)', fontFamily: 'var(--font-sans)', fontSize: 13,
+    outline: 'none', transition: 'border-color 0.12s',
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45">
+    <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(8,51,68,0.5)' }}>
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.15 }}
-        className="bg-white rounded-xl border border-[#D5DCE6] shadow-lg p-6 w-full max-w-md mx-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.16 }}
+        style={{ background: 'var(--color-surface)', borderRadius: 10, border: '1px solid var(--color-border)', padding: '22px', width: '100%', maxWidth: 420, margin: '0 16px' }}
       >
-        <h2 className="text-[15px] font-bold text-[#0F172A] mb-4">Ingest Disruption Alert</h2>
-        <div className="flex flex-col gap-3">
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--color-text-primary)', margin: '0 0 14px' }}>
+          Ingest disruption alert
+        </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           <input
-            type="text"
-            placeholder="Event title *"
-            value={form.title}
+            type="text" placeholder="Event title *" value={form.title}
             onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-            className="rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
+            style={inputStyle}
+            onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+            onBlur={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest block mb-1">
-                Severity (0–100)
-              </label>
-              <input
-                type="number" min={0} max={100}
-                value={form.severity_0_100}
-                onChange={e => setForm(f => ({ ...f, severity_0_100: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
-              />
-            </div>
-            <div>
-              <label className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest block mb-1">
-                P50 Delay (h)
-              </label>
-              <input
-                type="number" min={0}
-                value={form.p50_delay_hours}
-                onChange={e => setForm(f => ({ ...f, p50_delay_hours: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
-              />
-            </div>
-            <div>
-              <label className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest block mb-1">
-                P90 Delay (h)
-              </label>
-              <input
-                type="number" min={0}
-                value={form.p90_delay_hours}
-                onChange={e => setForm(f => ({ ...f, p90_delay_hours: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
-              />
-            </div>
-            <div>
-              <label className="text-[9px] font-mono text-[#64748B] uppercase tracking-widest block mb-1">
-                Confidence (0–1)
-              </label>
-              <input
-                type="number" min={0} max={1} step={0.01}
-                value={form.confidence_0_1}
-                onChange={e => setForm(f => ({ ...f, confidence_0_1: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
-              />
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
+            {[
+              { lbl: 'Severity (0–100)', key: 'severity_0_100', type: 'number', min: 0, max: 100 },
+              { lbl: 'P50 delay (h)',    key: 'p50_delay_hours', type: 'number', min: 0 },
+              { lbl: 'P90 delay (h)',    key: 'p90_delay_hours', type: 'number', min: 0 },
+              { lbl: 'Confidence',       key: 'confidence_0_1', type: 'number', min: 0, max: 1, step: 0.01 },
+            ].map(({ lbl, key, ...rest }) => (
+              <div key={key}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontSize: 10, color: 'var(--color-text-secondary)', marginBottom: 3 }}>{lbl}</div>
+                <input
+                  {...rest}
+                  value={(form as Record<string, unknown>)[key] as number}
+                  onChange={e => setForm(f => ({ ...f, [key]: Number(e.target.value) }))}
+                  style={inputStyle}
+                  onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-primary)')}
+                  onBlur={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
+                />
+              </div>
+            ))}
           </div>
           <input
-            type="url"
-            placeholder="Source URL (optional)"
-            value={form.source_url}
+            type="url" placeholder="Source URL (optional)" value={form.source_url}
             onChange={e => setForm(f => ({ ...f, source_url: e.target.value }))}
-            className="rounded-lg border border-[#D5DCE6] px-3 py-2 text-[13px] text-[#0F172A] outline-none focus:border-[#0B5FFF]"
+            style={inputStyle}
           />
-          <div className="flex gap-2 mt-1">
+          <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
             <button
-              type="button"
               disabled={!form.title || ingest.isPending}
-              onClick={() => {
-                if (!form.title) return
-                ingest.mutate(
-                  { ...form, source_url: form.source_url || undefined },
-                  { onSuccess: () => onClose() },
-                )
-              }}
-              className="flex-1 rounded-md bg-[#0B5FFF] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#0046CC] disabled:opacity-50 transition-colors"
+              onClick={() => { if (!form.title) return; ingest.mutate({ ...form, source_url: form.source_url || undefined }, { onSuccess: () => onClose() }) }}
+              className="btn-primary"
+              style={{ flex: 1 }}
             >
-              {ingest.isPending ? 'Ingesting…' : 'Ingest Alert'}
+              {ingest.isPending ? 'Ingesting…' : 'Ingest alert'}
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded-md border border-[#D5DCE6] bg-white px-4 py-2 text-[12px] font-semibold text-[#334155] hover:bg-[#EEF1F6] transition-colors"
-            >
-              Cancel
-            </button>
+            <button onClick={onClose} className="btn-ghost" style={{ flex: 1 }}>Cancel</button>
           </div>
         </div>
       </motion.div>
@@ -650,7 +545,7 @@ function IngestModal({ onClose }: { onClose: () => void }) {
   )
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
+// ── Page ──────────────────────────────────────────────────────────────────────
 
 export function Disruptions() {
   const { data, isLoading, isError } = useDisruptions()
@@ -661,41 +556,35 @@ export function Disruptions() {
   const selectedEvent = disruptions.find(e => e.eventId === selectedId) ?? null
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#F6F7F9]">
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--color-base)' }}>
       <PageHeader title="Supply Shock Response">
-        <button
-          type="button"
-          onClick={() => setShowIngest(true)}
-          className="rounded-md border border-[#0B5FFF] bg-[#0B5FFF] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-[#0046CC] transition-colors"
-        >
-          + Ingest Alert
+        <button onClick={() => setShowIngest(true)} className="btn-primary">
+          + Ingest alert
         </button>
       </PageHeader>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left: alert list */}
-        <div className="w-80 flex-shrink-0 overflow-y-auto border-r border-[#D5DCE6] bg-[#F6F7F9] p-3">
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+        {/* Alert list */}
+        <div style={{ width: 296, flexShrink: 0, overflowY: 'auto', borderRight: '1px solid var(--color-border)', background: 'var(--color-base)', padding: '10px 10px' }}>
           {isLoading && (
-            <div className="flex items-center justify-center py-12">
-              <div className="h-5 w-5 rounded-full border-2 border-[#0B5FFF] border-t-transparent animate-spin" />
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
+              <LoadingSpinner size={32} />
             </div>
           )}
           {isError && (
-            <p className="text-[12px] text-[#DC2626] text-center py-8">
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-risk-critical)', textAlign: 'center', padding: '32px 0' }}>
               Could not load disruptions — is the backend running?
             </p>
           )}
           {!isLoading && !isError && disruptions.length === 0 && (
-            <div className="text-center py-12 px-4">
-              <p className="text-[13px] font-semibold text-[#334155] mb-1">No active disruptions</p>
-              <p className="text-[11px] text-[#64748B]">
-                Click "+ Ingest Alert" to inject a demo disruption event
-              </p>
+            <div style={{ textAlign: 'center', padding: '48px 12px' }}>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, color: 'var(--color-text-primary)', margin: '0 0 5px' }}>No active disruptions</p>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', margin: 0 }}>Click "+ Ingest alert" to inject a demo event</p>
             </div>
           )}
-          <div className="flex flex-col gap-2">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
             {disruptions.map(event => (
-              <DisruptionAlertCard
+              <DisruptionCard
                 key={event.eventId}
                 event={event}
                 selected={selectedId === event.eventId}
@@ -704,40 +593,38 @@ export function Disruptions() {
             ))}
           </div>
           {disruptions.length > 0 && (
-            <p className="mt-3 text-center text-[9px] font-mono text-[#94A3B8] uppercase tracking-widest">
-              {data?.count ?? disruptions.length} event{disruptions.length !== 1 ? 's' : ''} · provenance SYNTHETIC
+            <p style={{ marginTop: 10, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-secondary)' }}>
+              {data?.count ?? disruptions.length} event{disruptions.length !== 1 ? 's' : ''} · synthetic
             </p>
           )}
         </div>
 
-        {/* Right: HITL drawer */}
-        <div className="flex-1 overflow-hidden">
+        {/* Detail panel */}
+        <div style={{ flex: 1, overflow: 'hidden' }}>
           <AnimatePresence mode="wait">
-            {selectedEvent != null ? (
+            {selectedEvent ? (
               <motion.div
                 key={selectedEvent.eventId}
-                initial={{ x: 32, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: 32, opacity: 0 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="h-full"
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                style={{ height: '100%' }}
               >
-                <HITLApprovalDrawer event={selectedEvent} />
+                <HITLDrawer event={selectedEvent} />
               </motion.div>
             ) : (
               <motion.div
                 key="empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex h-full flex-col items-center justify-center gap-3 text-[#94A3B8]"
+                style={{ display: 'flex', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}
               >
-                <span className="text-5xl">⚡</span>
-                <p className="text-[14px] font-semibold text-[#334155]">
+                <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>
                   Select a disruption to review
                 </p>
-                <p className="text-[12px] text-center max-w-xs">
-                  Click an alert card on the left to open the human-in-the-loop approval flow
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: 12, textAlign: 'center', maxWidth: 280, margin: 0, color: 'var(--color-text-secondary)' }}>
+                  Click an alert card to open the HITL approval flow
                 </p>
               </motion.div>
             )}
@@ -745,7 +632,6 @@ export function Disruptions() {
         </div>
       </div>
 
-      {/* Ingest modal */}
       <AnimatePresence>
         {showIngest && <IngestModal onClose={() => setShowIngest(false)} />}
       </AnimatePresence>

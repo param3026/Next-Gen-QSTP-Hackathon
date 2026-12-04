@@ -5,12 +5,19 @@ function fmt(ts: string) {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
+// Interval is derived from consecutive timestamps so the chart agrees with the
+// backend regardless of simulator tick rate (was hard-coded to 5 s, simulator
+// sends every 3 s — this fixes that mismatch).
 export function ThermalExposureChart({ data, safeMaxTempC = 4, fill }: { data: TelemetryPoint[]; safeMaxTempC?: number; fill?: boolean }) {
   let cumulative = 0
-  const chartData = data.map((p) => {
-    cumulative += Math.max(0, p.temperatureC - safeMaxTempC) / 12
-    return { time: fmt(p.timestamp), exposure: parseFloat(cumulative.toFixed(2)) }
+  const chartData = data.map((p, i) => {
+    const prevTs = i > 0 ? new Date(data[i - 1].timestamp).getTime() : new Date(p.timestamp).getTime()
+    const dtSeconds = i > 0 ? (new Date(p.timestamp).getTime() - prevTs) / 1000 : 0
+    // Arrhenius-style accumulation: (excess °C above safe max) × interval in hours
+    cumulative += Math.max(0, p.temperatureC - safeMaxTempC) * (dtSeconds / 3600)
+    return { time: fmt(p.timestamp), exposure: parseFloat(cumulative.toFixed(3)) }
   })
+
   return (
     <ResponsiveContainer width="100%" height={fill ? '100%' : 180}>
       <AreaChart data={chartData} margin={{ top: 8, right: 24, left: 4, bottom: 0 }}>
@@ -21,9 +28,9 @@ export function ThermalExposureChart({ data, safeMaxTempC = 4, fill }: { data: T
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="2 4" stroke="var(--color-border)" vertical={false} />
-        <XAxis dataKey="time" tick={{ fill: 'var(--color-text-secondary)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} tickLine={false} axisLine={{ stroke: 'var(--color-border)' }} interval="preserveStartEnd" minTickGap={24} />
-        <YAxis tick={{ fill: 'var(--color-text-secondary)', fontSize: 9, fontFamily: 'IBM Plex Mono' }} tickLine={false} axisLine={false} width={32} />
-        <Tooltip contentStyle={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderRadius: 4, fontSize: 11, fontFamily: 'IBM Plex Mono', color: 'var(--color-text-primary)' }} formatter={(v) => [Number(v).toFixed(2), 'Exposure']} labelStyle={{ color: 'var(--color-text-secondary)' }} />
+        <XAxis dataKey="time" tick={{ fill: 'var(--color-text-secondary)', fontSize: 9, fontFamily: 'var(--font-mono)' }} tickLine={false} axisLine={{ stroke: 'var(--color-border)' }} interval="preserveStartEnd" minTickGap={24} />
+        <YAxis tick={{ fill: 'var(--color-text-secondary)', fontSize: 9, fontFamily: 'var(--font-mono)' }} tickLine={false} axisLine={false} width={36} />
+        <Tooltip contentStyle={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderRadius: 4, fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)' }} formatter={(v) => [Number(v).toFixed(3), '°C·h exposure']} labelStyle={{ color: 'var(--color-text-secondary)' }} />
         <ReferenceLine y={35} stroke="var(--color-risk-critical)" strokeDasharray="4 3" strokeWidth={1.5} label={{ value: 'THRESHOLD', fill: 'var(--color-risk-critical)', fontSize: 8, position: 'right' }} />
         <Area type="monotone" dataKey="exposure" stroke="var(--color-risk-high)" strokeWidth={2.5} fill="url(#expGrad)" dot={false} isAnimationActive animationDuration={1600} animationEasing="ease-out" />
       </AreaChart>

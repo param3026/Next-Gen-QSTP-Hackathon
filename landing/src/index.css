@@ -1,37 +1,40 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-/* Tokens copied from frontend/src/index.css (source of truth: DESIGN.md) so the
-   landing page and the command center read as one product. landing/ imports
-   nothing from frontend/; keep these in step by hand. */
+/*
+ * HISN حصن — landing page tokens.
+ * Landing is permanently dark: the page background IS the logo hex face (#0D1A20).
+ * Primary IS the logo neon icon (#2FE4CA).
+ * Keep these in sync with frontend/src/index.css dark-mode overrides by hand.
+ */
 @theme {
-  --color-base: #0c1825;
-  --color-surface: #162338;
-  --color-elevated: #1e3048;
-  --color-primary: #00c8e0;
-  --color-primary-dim: #0090a8;
-  --color-text-primary: #c9d6e8;
-  --color-text-secondary: #8fa8c8;
-  --color-risk-low: #22d4b0;
-  --color-risk-medium: #fbbf24;
-  --color-risk-high: #fb923c;
-  --color-risk-critical: #f87171;
-  --color-border: #2d4160;
-  --color-on-accent: #0c1825;
+  --color-base: #0D1A20;
+  --color-surface: #0F2228;
+  --color-elevated: #152C34;
+  --color-primary: #2FE4CA;
+  --color-primary-dim: #22D3BC;
+  --color-text-primary: #CCF0F3;
+  --color-text-secondary: #7BBEC9;
+  --color-risk-low: #34D399;
+  --color-risk-medium: #FBBF24;
+  --color-risk-high: #FB923C;
+  --color-risk-critical: #FB7185;
+  --color-border: #1D3B45;
+  --color-on-accent: #0D1A20;
 
-  --color-provenance-measured-dot: #3987e5;
-  --color-provenance-measured-fg: #8fb8f2;
-  --color-provenance-calculated-dot: #d55181;
-  --color-provenance-calculated-fg: #eb9dbb;
+  --color-provenance-measured-dot: #2FE4CA;
+  --color-provenance-measured-fg: #7BBEC9;
+  --color-provenance-calculated-dot: #5BA4E5;
+  --color-provenance-calculated-fg: #93C5FD;
   --color-provenance-predicted-dot: #9085e9;
   --color-provenance-predicted-fg: #bdb5f5;
-  --color-provenance-recommended-dot: #2fa84f;
-  --color-provenance-recommended-fg: #7cd494;
-  --color-provenance-finance-dot: #c98500;
-  --color-provenance-finance-fg: #e8b85a;
+  --color-provenance-recommended-dot: #34D399;
+  --color-provenance-recommended-fg: #6EE7B7;
+  --color-provenance-finance-dot: #FBBF24;
+  --color-provenance-finance-fg: #FDE68A;
 
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Rubik", sans-serif;
+  --font-sans: "Roboto", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
 
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -51,6 +54,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Headings use Rubik — applied globally so no component files need changing */
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
@@ -61,7 +69,7 @@ body {
   background:
     radial-gradient(60% 50% at 70% 30%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 70%),
     radial-gradient(50% 60% at 15% 80%, color-mix(in srgb, var(--color-primary-dim) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, #0a1420 0%, var(--color-base) 100%);
+    linear-gradient(180deg, var(--color-base) 0%, var(--color-base) 100%);
 }
 
 .grid-lines {
@@ -507,7 +515,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgba(0, 200, 224, 0.12) 50%, transparent 60%);
+  background: linear-gradient(105deg, transparent 40%, rgba(47, 228, 202, 0.12) 50%, transparent 60%);
   transform: translateX(-100%);
   animation: sheen 6s ease-in-out infinite;
 }
