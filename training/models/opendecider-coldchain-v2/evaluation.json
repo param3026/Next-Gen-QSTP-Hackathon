@@ -1,0 +1,114 @@
+{
+  "base": "Qwen/Qwen3-4B-Instruct-2507",
+  "source_adapter": "opendecider-coldchain",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "examples": 36,
+  "updates": 18,
+  "seed": 3026,
+  "learning_rate": 1e-05,
+  "epochs": 1,
+  "held_out_event": "EVT-004",
+  "loss": [
+    0.11872482299804688,
+    0.2534060776233673,
+    0.10004857927560806,
+    0.08556311577558517,
+    0.10692146420478821,
+    0.12167597562074661,
+    0.1321456879377365,
+    0.09735450148582458,
+    0.14483192563056946,
+    0.06495769321918488,
+    0.23693305253982544,
+    0.09051398187875748,
+    0.11587917059659958,
+    0.16360725462436676,
+    0.1311105489730835,
+    0.0728788897395134,
+    0.3241256773471832,
+    0.08025828748941422,
+    0.07725751399993896,
+    0.08097708970308304,
+    0.12396689504384995,
+    0.07090438157320023,
+    0.05059229955077171,
+    0.053125374019145966,
+    0.2307751327753067,
+    0.04755707457661629,
+    0.039536647498607635,
+    0.18622907996177673,
+    0.05409931764006615,
+    0.05900419503450394,
+    0.055420197546482086,
+    0.05705003812909126,
+    0.05134531110525131,
+    0.06211908906698227,
+    0.032945867627859116,
+    0.028227604925632477
+  ],
+  "baseline": [
+    {
+      "label": "CONTINUE",
+      "predicted": "CONTINUE",
+      "nll": 0.3500528037548065
+    },
+    {
+      "label": "REROUTE",
+      "predicted": "REROUTE",
+      "nll": 0.1835421472787857
+    },
+    {
+      "label": "PRIORITY_DELIVERY",
+      "predicted": "REROUTE",
+      "nll": 1.4945939779281616
+    },
+    {
+      "label": "RELEASE_RESERVE",
+      "predicted": "RELEASE_RESERVE",
+      "nll": 0.4555532932281494
+    },
+    {
+      "label": "LOCAL_RAMP_UP",
+      "predicted": "RELEASE_RESERVE",
+      "nll": 1.68629789352417
+    },
+    {
+      "label": "DISPOSE",
+      "predicted": "DISPOSE",
+      "nll": 0.11690431833267212
+    }
+  ],
+  "fine_tuned": [
+    {
+      "label": "CONTINUE",
+      "predicted": "CONTINUE",
+      "nll": 0.06350181251764297
+    },
+    {
+      "label": "REROUTE",
+      "predicted": "REROUTE",
+      "nll": 0.047750867903232574
+    },
+    {
+      "label": "PRIORITY_DELIVERY",
+      "predicted": "PRIORITY_DELIVERY",
+      "nll": 0.9584675431251526
+    },
+    {
+      "label": "RELEASE_RESERVE",
+      "predicted": "RELEASE_RESERVE",
+      "nll": 0.08250832557678223
+    },
+    {
+      "label": "LOCAL_RAMP_UP",
+      "predicted": "RELEASE_RESERVE",
+      "nll": 2.294910192489624
+    },
+    {
+      "label": "DISPOSE",
+      "predicted": "DISPOSE",
+      "nll": 0.0332159698009491
+    }
+  ],
+  "reload_verified": true
+}

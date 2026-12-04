@@ -4,6 +4,7 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T101',
     name: 'Truck T101',
+    vehicleType: 'truck',
     latitude: 25.2854,
     longitude: 51.531,
     speedKmh: 55,
@@ -18,6 +19,7 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T102',
     name: 'Truck T102',
+    vehicleType: 'truck',
     latitude: 25.2710,
     longitude: 51.5480,
     speedKmh: 42,
@@ -32,6 +34,7 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T103',
     name: 'Truck T103',
+    vehicleType: 'truck',
     latitude: 25.2990,
     longitude: 51.5100,
     speedKmh: 0,
@@ -46,6 +49,7 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T104',
     name: 'Truck T104',
+    vehicleType: 'truck',
     latitude: 25.2620,
     longitude: 51.5220,
     speedKmh: 38,
@@ -60,6 +64,7 @@ export const MOCK_TRUCKS: TruckSummary[] = [
   {
     id: 'T105',
     name: 'Truck T105',
+    vehicleType: 'truck',
     latitude: 25.3080,
     longitude: 51.5400,
     speedKmh: 61,

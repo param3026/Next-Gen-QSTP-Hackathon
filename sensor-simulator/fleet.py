@@ -49,6 +49,8 @@ def load_trucks():
     batches = load_batches()
     trucks = []
     for i, r in enumerate(_rows("trucks.csv")):
+        if r.get("vehicle_type") == "vessel":
+            continue
         batch = batches.get(r["current_batch_id"])
         product = products.get(batch["product_id"]) if batch else None
         trucks.append({

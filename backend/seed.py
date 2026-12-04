@@ -114,6 +114,7 @@ def seed() -> None:
                 id=r["device_id"], truck_id=r["id"], kind="dht_gps", status="offline",
             ))
 
+        session.flush()
         # Seed a default GPS position for vessels (Hamad Port) so they
         # appear on the map immediately without needing live telemetry.
         # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.
@@ -136,8 +137,8 @@ def seed() -> None:
                    latitude, longitude, speed_kmh, g_force, door_open,
                    refrigeration_on, valid, src)
                 VALUES (:did, :tid, :ts, :temp, 85.0,
-                        :lat, :lon, 0.0, 0.0, 0,
-                        1, 1, 'seed')
+                        :lat, :lon, 0.0, 0.0, FALSE,
+                        TRUE, TRUE, 'seed')
             """), {"did": dev_id, "tid": truck_id, "ts": ts_str,
                    "temp": temp, "lat": lat, "lon": lon})
 
