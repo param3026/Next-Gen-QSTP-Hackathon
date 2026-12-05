@@ -23,12 +23,11 @@ export function useWebSocket() {
     }
 
     ws.onclose = () => {
+      if (wsRef.current !== ws) return
       setConnected(false)
       const delay = Math.min(1000 * 2 ** retriesRef.current, 30_000)
       retriesRef.current += 1
-      if (retriesRef.current <= 5) {
-        timeoutRef.current = setTimeout(connect, delay)
-      }
+      timeoutRef.current = setTimeout(connect, delay)
     }
 
     ws.onerror = () => ws.close()
@@ -36,7 +35,7 @@ export function useWebSocket() {
     ws.onmessage = (e) => {
       try {
         const event: WsEvent = JSON.parse(e.data)
-        setLastEventTime(event.timestamp)
+        if (event.timestamp) setLastEventTime(event.timestamp)
 
         if (event.event === 'TRUCK_STATE_UPDATED' && event.truckId) {
           queryClient.setQueryData<TruckSummary[]>(['trucks'], (prev) => {
@@ -45,6 +44,9 @@ export function useWebSocket() {
               t.id === event.truckId
                 ? {
                     ...t,
+                    lastUpdated: event.timestamp,
+                    doorOpen: event.doorOpen ?? t.doorOpen,
+                    refrigerationOn: event.refrigerationOn ?? t.refrigerationOn,
                     temperatureC: event.temperatureC ?? t.temperatureC,
                     humidityPct: event.humidityPct ?? t.humidityPct,
                     latitude: event.latitude ?? t.latitude,
@@ -76,7 +78,9 @@ export function useWebSocket() {
     connect()
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
-      wsRef.current?.close()
+      const socket = wsRef.current
+      wsRef.current = null
+      socket?.close()
     }
   }, [connect])
 

@@ -1,6 +1,9 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
+import { useQuery } from '@tanstack/react-query'
+import type { FeatureCollection } from 'geojson'
+import { apiClient } from '../../api/client'
+import { GeoJSON, MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { useReduceMotion } from '../../hooks/useDashboardMotion'
@@ -156,6 +159,22 @@ interface Props {
 function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckClick: Props['onTruckClick'] }) {
   const marker = useRef<L.Marker>(null)
   const reduced = useReduceMotion()
+  const [initial] = useState<L.LatLngTuple>(() => [truck.latitude, truck.longitude])
+  useEffect(() => {
+    const pin = marker.current
+    if (!pin) return
+    const point = pin.getLatLng()
+    if (reduced) {
+      pin.setLatLng([truck.latitude, truck.longitude])
+      return
+    }
+    const cursor = { lat: point.lat, lng: point.lng }
+    const movement = animate(cursor, {
+      lat: truck.latitude, lng: truck.longitude, duration: 2200, ease: 'linear',
+      onUpdate: () => pin.setLatLng([cursor.lat, cursor.lng]),
+    })
+    return () => { movement.cancel() }
+  }, [truck.latitude, truck.longitude, reduced])
   const active = truck.activeIncident || truck.riskLevel === 'CRITICAL'
   const icon = useMemo(() => truck.vehicleType === 'vessel'
     ? createVesselIcon(truck.riskLevel, active)
@@ -169,7 +188,8 @@ function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckCl
   return (
         <Marker
           ref={marker}
-          position={[truck.latitude!, truck.longitude!]}
+          position={initial}
+          title={`${truck.id} · ${truck.name} · View cargo and sensors`}
           icon={icon}
           eventHandlers={{ click: () => onTruckClick(truck.id) }}
         >
@@ -200,6 +220,10 @@ function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckCl
 }
 
 export function LiveMap({ trucks, onTruckClick }: Props) {
+  const { data: routes } = useQuery({
+    queryKey: ['mapRoutes'], staleTime: Infinity,
+    queryFn: async () => (await apiClient.get<FeatureCollection>('/api/routes/geojson')).data,
+  })
   const [viewport] = useState(() => {
     const positions: L.LatLngTuple[] = trucks.flatMap(t =>
       t.latitude != null && t.longitude != null ? [[t.latitude, t.longitude]] : [])
@@ -217,6 +241,7 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
         updateWhenZooming={false}
       />
 
+      {routes && <GeoJSON data={routes} interactive={false} style={{ color: '#087f89', weight: 3, opacity: 0.72, dashArray: '7 5' }} />}
       {/* ── Ports ───────────────────────────────────────────── */}
       {PORTS.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lon]} icon={createPortIcon()}>

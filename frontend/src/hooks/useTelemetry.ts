@@ -1,21 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { getTelemetry } from '../api/trucks'
-import { MOCK_TELEMETRY } from '../mocks/data'
 
 export function useTelemetry(id: string) {
   return useQuery({
     queryKey: ['telemetry', id],
-    queryFn: async () => {
-      try {
-        const to   = new Date().toISOString()
-        const from = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
-        return await getTelemetry(id, from, to)
-      } catch {
-        return MOCK_TELEMETRY
-      }
+    queryFn: () => {
+      const to   = new Date().toISOString()
+      const from = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
+      return getTelemetry(id, from, to)
     },
-    placeholderData: MOCK_TELEMETRY,
-    refetchInterval: 30_000,
+    refetchInterval: 3_000,
     enabled: !!id,
   })
 }

@@ -1,41 +1,14 @@
 import { AnimatedNumber } from '../components/common/AnimatedNumber'
 import { FoodLossChart } from '../components/charts/FoodLossChart'
 import { useCardStagger } from '../hooks/useDashboardMotion'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../components/layout/PageHeader'
 import { useFoodLossAnalytics } from '../api/hooks/useAnalytics'
 import { useIncidents } from '../hooks/useIncidents'
 import { useTrucks } from '../hooks/useTrucks'
 import { SearchIcon } from '../components/icons'
-import type { IncidentStatus } from '../types'
-
-// ── Historical records ────────────────────────────────────────────────────────
-const HISTORY: Array<{
-  id: string; truckId: string; batchId: string; type: string; severity: string
-  message: string; createdAt: string; status: IncidentStatus
-  resolution?: string; foodSavedKg?: number
-}> = [
-  { id: 'INC-4903', truckId: 'T101', batchId: 'BEF-2031', type: 'TEMPERATURE_EXCURSION', severity: 'HIGH',     status: 'RESOLVED', message: 'T101 beef batch exceeded 7°C for 22 min.',               createdAt: new Date(Date.now() - 4 * 86400_000).toISOString(),  resolution: 'Diverted to WH01 · QA cleared',               foodSavedKg: 310 },
-  { id: 'INC-4897', truckId: 'T103', batchId: 'FSH-3042', type: 'REFRIGERATION_FAILURE', severity: 'CRITICAL', status: 'RESOLVED', message: 'T103 refrigeration unit failed on Al Rayyan highway.', createdAt: new Date(Date.now() - 6 * 86400_000).toISOString(),  resolution: 'Emergency divert · reserve released',             foodSavedKg: 0 },
-  { id: 'INC-4885', truckId: 'T104', batchId: 'VEG-5062', type: 'DOOR_LEFT_OPEN',        severity: 'MEDIUM',   status: 'RESOLVED', message: 'T104 door triggered at Msheireb (40°C ambient).',       createdAt: new Date(Date.now() - 9 * 86400_000).toISOString(),  resolution: 'Door secured · no product loss',               foodSavedKg: 420 },
-  { id: 'INC-4870', truckId: 'V001', batchId: 'DRY-4051', type: 'TRAFFIC_DELAY',         severity: 'LOW',      status: 'RESOLVED', message: 'MV Al Daayen delayed 18 h at Hamad Port congestion.',  createdAt: new Date(Date.now() - 12 * 86400_000).toISOString(), resolution: 'Reserve released from RES-USL · no spoilage',  foodSavedKg: 600 },
-  { id: 'INC-4852', truckId: 'T102', batchId: 'CHK-1029', type: 'TEMPERATURE_EXCURSION', severity: 'HIGH',     status: 'RESOLVED', message: 'T102 chicken rose to 6.8°C due to door handling.',      createdAt: new Date(Date.now() - 15 * 86400_000).toISOString(), resolution: 'Priority delivery to Al Meera · 480 kg cleared', foodSavedKg: 480 },
-  { id: 'INC-4830', truckId: 'T105', batchId: 'BEF-2031', type: 'TRAFFIC_DELAY',         severity: 'LOW',      status: 'RESOLVED', message: 'T105 delayed 2 h at Salwa Road construction.',         createdAt: new Date(Date.now() - 18 * 86400_000).toISOString(), resolution: 'Route rerouted · on time',                     foodSavedKg: 320 },
-  { id: 'INC-4810', truckId: 'T103', batchId: 'VEG-5062', type: 'COMBINED_FAILURE',      severity: 'CRITICAL', status: 'RESOLVED', message: 'T103 compressor overload + door seal failure (42°C).',  createdAt: new Date(Date.now() - 22 * 86400_000).toISOString(), resolution: 'Al Khor FRM-BLD local ramp · 390 kg sourced',  foodSavedKg: 390 },
-]
-
-const INVENTORY = [
-  { batchId: 'CHK-1029', product: 'Fresh Chicken',    location: 'T102',    qty: 500,  risk: 'CRITICAL', rec: 'DIVERT',   truckId: 'T102' },
-  { batchId: 'BEF-2031', product: 'Fresh Beef',       location: 'T104',    qty: 320,  risk: 'MEDIUM',   rec: 'MONITOR',  truckId: 'T104' },
-  { batchId: 'CHK-2041', product: 'Fresh Chicken',    location: 'T101',    qty: 480,  risk: 'LOW',      rec: 'MONITOR',  truckId: 'T101' },
-  { batchId: 'MSH-0088', product: 'Mutton',           location: 'T105',    qty: 290,  risk: 'LOW',      rec: 'MONITOR',  truckId: 'T105' },
-  { batchId: 'FSH-3042', product: 'Fresh Fish',       location: 'WH01',    qty: 180,  risk: 'LOW',      rec: 'HOLD',     truckId: undefined },
-  { batchId: 'DRY-4051', product: 'Dairy — Milk',     location: 'V001',    qty: 600,  risk: 'LOW',      rec: 'MONITOR',  truckId: undefined },
-  { batchId: 'VEG-5062', product: 'Mixed Vegetables', location: 'WH02',    qty: 420,  risk: 'LOW',      rec: 'HOLD',     truckId: undefined },
-  { batchId: 'RES-USL',  product: 'Chicken Reserve',  location: 'RES-USL', qty: 2800, risk: 'LOW',      rec: 'RESERVE',  truckId: undefined },
-  { batchId: 'FRM-BLD',  product: 'Al Khor Veg',      location: 'FRM-BLD', qty: 940,  risk: 'LOW',      rec: 'LOCAL',    truckId: undefined },
-]
+import { useInventory } from '../api/hooks/useInventory'
 
 const RISK_COLOR: Record<string, string> = {
   CRITICAL: 'var(--color-risk-critical)',
@@ -84,27 +57,26 @@ export function Impact() {
   const cards = useCardStagger()
   const navigate = useNavigate()
   const { data: foodLoss } = useFoodLossAnalytics()
-  const { data: liveIncidents = [] } = useIncidents()
+  const { data: allHistory = [], isError: historyError, isPending: historyLoading } = useIncidents()
   const { data: trucks = [] } = useTrucks()
   const [historyFilter, setHistoryFilter] = useState<'ALL' | 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>('ALL')
   const [invSearch, setInvSearch] = useState('')
 
-  const allHistory = useMemo(() => {
-    const resolved = liveIncidents
-      .filter(i => i.status === 'RESOLVED')
-      .map(i => ({ id: i.id, truckId: i.truckId, batchId: i.batchId, type: i.type, severity: i.severity, message: i.message, createdAt: i.createdAt, status: i.status as IncidentStatus }))
-    return [...resolved, ...HISTORY].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  }, [liveIncidents])
-
+  const { data: stock = [], isError: stockError } = useInventory()
+  const inventory = stock.map(b => ({
+    batchId: b.batchId, product: b.product, location: b.locationId, qty: b.quantityKg,
+    truckId: b.truckId, risk: trucks.find(t => t.id === b.truckId)?.riskLevel ?? '—',
+    rec: b.recommendation,
+  }))
   const filteredHistory = historyFilter === 'ALL' ? allHistory : allHistory.filter(i => i.severity === historyFilter)
-  const filteredInv = INVENTORY.filter(b =>
+  const filteredInv = inventory.filter(b =>
     !invSearch || [b.product, b.batchId, b.location].some(v => v.toLowerCase().includes(invSearch.toLowerCase()))
   )
 
-  const totalSavedKg = HISTORY.reduce((s, i) => s + (i.foodSavedKg ?? 0), 0) + (foodLoss ? Math.round(foodLoss.savedKg) : 0)
-  const lossPrevented = foodLoss ? Math.round(foodLoss.estimatedFinancialLossPrevented) : HISTORY.reduce((s, i) => s + (i.foodSavedKg ?? 0) * 42, 0)
-  const co2e = Math.round(totalSavedKg * 2.5)
-  const totalInvKg = INVENTORY.reduce((s, b) => s + b.qty, 0)
+  const totalSavedKg = Math.round(foodLoss?.savedKg ?? 0)
+  const lossPrevented = Math.round(foodLoss?.estimatedFinancialLossPrevented ?? 0)
+  const co2e = Math.round(foodLoss?.co2AvoidedKg ?? 0)
+  const totalInvKg = inventory.reduce((s, b) => s + b.qty, 0)
   const atRisk = trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').length
 
   const panelStyle: React.CSSProperties = {
@@ -128,7 +100,7 @@ export function Impact() {
           <KpiCard label="Food saved"       value={totalSavedKg} unit="kg"  valueColor="var(--color-risk-low)"  sub="cumulative" />
           <KpiCard label="Loss prevented"   value={lossPrevented} unit="QAR"      valueColor="var(--color-risk-low)"  sub="financial" />
           <KpiCard label="CO₂e avoided"     value={co2e}          unit="kg"  sub="~2.5× food saved" />
-          <KpiCard label="Total inventory"  value={totalInvKg}     unit="kg"  sub={`${INVENTORY.length} batches`} />
+          <KpiCard label="Total inventory"  value={totalInvKg}     unit="kg"  sub={`${inventory.length} batches`} />
           <KpiCard label="At risk now"      value={atRisk}                          valueColor={atRisk > 0 ? 'var(--color-risk-high)' : undefined} sub={atRisk > 0 ? 'vehicles' : 'All clear'} />
         </div>
 
@@ -192,13 +164,13 @@ export function Impact() {
                 {filteredInv.length} batches · {totalInvKg.toLocaleString()} kg
               </span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                SYNTHETIC+CALCULATED
+                {stockError ? 'Inventory unavailable' : 'Inventory API'}
               </span>
             </div>
           </div>
 
           {/* History */}
-          <div style={panelStyle}>
+          <div id="incident-history" style={panelStyle}>
             <div style={panelHead}>
               <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', fontWeight: 500 }}>Incident history</span>
               <div style={{ display: 'flex', gap: 3 }}>
@@ -223,7 +195,7 @@ export function Impact() {
             <div style={{ flex: 1, overflowY: 'auto' }}>
               {filteredHistory.length === 0 ? (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 100, fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--color-text-secondary)' }}>
-                  No incidents in this filter
+                  {historyError ? 'Incident history unavailable' : historyLoading ? 'Loading incident history…' : 'No incidents in this filter'}
                 </div>
               ) : filteredHistory.map((inc, i) => {
                 const sc = RISK_COLOR[inc.severity] ?? 'var(--color-text-secondary)'
@@ -258,14 +230,6 @@ export function Impact() {
                     <div style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
                       {inc.message}
                     </div>
-                    {'resolution' in inc && inc.resolution && (
-                      <div style={{ marginTop: 3, fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-risk-low)' }}>
-                        {inc.resolution}
-                        {'foodSavedKg' in inc && inc.foodSavedKg != null && inc.foodSavedKg > 0 && (
-                          <span style={{ marginLeft: 8 }}>· {inc.foodSavedKg} kg saved</span>
-                        )}
-                      </div>
-                    )}
                   </div>
                 )
               })}
@@ -282,29 +246,6 @@ export function Impact() {
           </div>
         </div>
 
-        {/* Strategic nodes */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10 }}>
-          {[
-            { title: 'Strategic reserve', id: 'RES-USL', qty: '2,800 kg', product: 'Chicken (frozen)',  doc: 11.2, status: 'Adequate' },
-            { title: 'Local production',  id: 'FRM-BLD', qty: '940 kg',   product: 'Fresh vegetables',  doc: null,     status: 'Ramping' },
-            { title: 'Port buffer zone',  id: 'HAM-PORT',qty: '12,400 kg',product: 'Multi-category',    doc: 4.8,  status: 'Adequate' },
-          ].map(node => (
-            <div key={node.id} style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 6, padding: '14px 16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', fontWeight: 500 }}>{node.title}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-low)' }}>{node.status}</span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: 2 }}>{node.qty}</div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 10 }}>{node.product}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>{node.id}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-text-secondary)' }}>
-                  {node.doc != null && <>Days of cover: <AnimatedNumber value={node.doc} decimals={1} />d</>}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   )

@@ -58,10 +58,11 @@ function DataRow({ icon, label, value, valueColor }: {
 
 export function TruckDetail() {
   const { id = '' } = useParams<{ id: string }>()
-  const { data } = useTruckDetail(id)
-  const { data: telemetry = [] } = useTelemetry(id)
+  const { data, isError } = useTruckDetail(id)
+  const { data: telemetry = [], isError: telemetryError } = useTelemetry(id)
   const [showReasoning, setShowReasoning] = useState(false)
 
+  if (isError && !data) return <p role="alert">Vehicle data unavailable. <Link to="/fleet">Return to fleet</Link></p>
   if (!data) {
     return <LoadingSpinner size={48} label="Loading truck data…" fullPage />
   }
@@ -113,7 +114,7 @@ export function TruckDetail() {
       />
 
       {/* Body */}
-      <div style={{
+      <div className="vehicle-detail-body" style={{
         flex: 1, minHeight: 0, display: 'grid',
         gridTemplateColumns: '256px minmax(0,1fr)',
         gap: 8, padding: '10px 16px',
@@ -143,11 +144,11 @@ export function TruckDetail() {
           <div style={card}>
             <div style={cardHead}>
               <CardLabel>Live temperature</CardLabel>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>MEASURED</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>SENSOR</span>
             </div>
             <div style={{ padding: '12px 14px' }}>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 42, fontWeight: 700, lineHeight: 1, color: riskColor }}>
-                {truck.temperatureC != null ? `${truck.temperatureC.toFixed(1)}°C` : '—'}
+                {truck.temperatureC != null ? `${truck.temperatureC.toFixed(2)}°C` : '—'}
               </div>
               {truck.temperatureC != null && truck.temperatureC > batch.safeMaxTempC && (
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: 'var(--color-risk-critical)', marginTop: 4 }}>
@@ -164,6 +165,7 @@ export function TruckDetail() {
           <div style={card}>
             <div style={cardHead}>
               <CardLabel>Sensor readings</CardLabel>
+              <time dateTime={telemetry.at(-1)?.timestamp}>{telemetryError ? 'Feed unavailable' : telemetry.at(-1) ? new Date(telemetry.at(-1)!.timestamp).toLocaleTimeString() : 'Awaiting readings'}</time>
             </div>
             <div style={{ padding: '4px 14px 10px' }}>
               <DataRow icon={<DropletIcon size={12} />}      label="Humidity"       value={`${truck.humidityPct}% RH`} />
@@ -190,7 +192,7 @@ export function TruckDetail() {
           </div>
 
           {/* Recommendation */}
-          <div style={card}>
+          {recommendation && <div style={card}>
             <div style={cardHead}>
               <CardLabel>Recommended action</CardLabel>
             </div>
@@ -228,11 +230,11 @@ export function TruckDetail() {
                 </div>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* Right column — charts */}
-        <div style={{ display: 'grid', gridTemplateRows: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', gap: 8, minHeight: 0 }}>
+        <div className="vehicle-charts" style={{ display: 'grid', gridTemplateRows: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)', gap: 8, minHeight: 0 }}>
           {[
             { label: 'Temperature (°C)',        chart: <TemperatureChart data={telemetry} safeMinTempC={batch.safeMinTempC} safeMaxTempC={batch.safeMaxTempC} fill /> },
             { label: 'Humidity (%)',             chart: <HumidityChart data={telemetry} fill /> },

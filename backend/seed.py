@@ -10,10 +10,12 @@ import datetime as dt
 import logging
 from pathlib import Path
 
+from .config import settings
 from .db import session_scope
 from .models import (
     Device,
     DisruptionEvent,
+    Incident,
     Inventory,
     LocalProduction,
     Product,
@@ -120,6 +122,17 @@ def seed() -> None:
             ))
 
         session.flush()
+        if settings.embedded_sim:
+            for row in _rows("demo_incidents.csv"):
+                if session.get(Incident, row["id"]) is None:
+                    opened = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=int(row["days_ago"]))
+                    session.add(Incident(
+                        id=row["id"], truck_id=row["truck_id"], batch_id=row["batch_id"],
+                        type=row["type"], severity=row["severity"], status="RESOLVED",
+                        message=row["message"], created_at=opened,
+                        updated_at=opened + dt.timedelta(minutes=int(row["duration_minutes"])),
+                    ))
+
         # Seed a default GPS position for vessels (Hamad Port) so they
         # appear on the map immediately without needing live telemetry.
         # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.

@@ -15,6 +15,7 @@ export interface TruckSummary {
   refrigerationOn: boolean
   riskScore: number
   riskLevel: RiskLevel
+  lastUpdated?: string
   activeIncident: boolean
 }
 
@@ -97,6 +98,8 @@ export type WsEventType =
 export interface WsEvent {
   event: WsEventType
   truckId?: string
+  doorOpen?: boolean
+  refrigerationOn?: boolean
   timestamp: string
   temperatureC?: number
   humidityPct?: number

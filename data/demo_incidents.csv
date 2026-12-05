@@ -1,0 +1,5 @@
+id,truck_id,batch_id,type,severity,days_ago,duration_minutes,message
+DEMO-4903,T101,CHK-1030,TEMPERATURE_EXCURSION,HIGH,4,22,Demo replay · Chicken cargo returned to its safe temperature range after unloading.
+DEMO-4897,V001,CHK-V001,REFRIGERATION_FAILURE,CRITICAL,6,14,Demo replay · Backup refrigeration restored aboard MV Qatar Star.
+DEMO-4885,T104,LET-305,DOOR_LEFT_OPEN,MEDIUM,9,8,Demo replay · Loading crew secured the door and verified the lettuce temperature.
+DEMO-4870,V002,MLK-V001,TRAFFIC_DELAY,LOW,12,75,Demo replay · Port clearance resumed for the milk shipment.

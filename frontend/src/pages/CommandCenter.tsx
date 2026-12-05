@@ -1,3 +1,4 @@
+import { SensorSparkline } from '../components/charts/SensorSparkline'
 import { AnimatedNumber } from '../components/common/AnimatedNumber'
 import { useCardStagger } from '../hooks/useDashboardMotion'
 import { ShipToShelf } from '../components/map/ShipToShelf'
@@ -92,7 +93,7 @@ function KpiCard({ label, value, unit, status }: {
 
 // ── Sensor row — SVG icon, temp bar, risk label ───────────────────────────────
 function SensorRow({ truck, onClick }: {
-  truck: { id: string; vehicleType?: string; temperatureC?: number | null; riskLevel: string; riskScore: number; activeIncident?: boolean }
+  truck: { id: string; vehicleType?: string; temperatureC?: number | null; lastUpdated?: string; humidityPct?: number; riskLevel: string; riskScore: number; activeIncident?: boolean }
   onClick: () => void
 }) {
   const riskColor =
@@ -100,8 +101,6 @@ function SensorRow({ truck, onClick }: {
     truck.riskLevel === 'HIGH'     ? 'var(--color-risk-high)' :
     truck.riskLevel === 'MEDIUM'   ? 'var(--color-risk-medium)' :
                                      'var(--color-risk-low)'
-
-  const tempPct = Math.min(100, Math.max(0, ((truck.temperatureC ?? 0) / 14) * 100))
 
   return (
     <div
@@ -111,7 +110,7 @@ function SensorRow({ truck, onClick }: {
       onKeyDown={e => e.key === 'Enter' && onClick()}
       style={{
         display: 'grid',
-        gridTemplateColumns: '52px 1fr 54px 70px',
+        gridTemplateColumns: '52px 1fr 60px 65px',
         alignItems: 'center',
         gap: 8,
         padding: '6px 12px',
@@ -134,14 +133,11 @@ function SensorRow({ truck, onClick }: {
         </span>
       </div>
 
-      {/* Temperature bar */}
-      <div style={{ height: 4, background: 'var(--color-elevated)', borderRadius: 2, overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: `${tempPct}%`, background: riskColor, borderRadius: 2, transition: 'width 0.9s cubic-bezier(0.4,0,0.2,1), background 0.4s ease', animation: 'bar-fill-in 0.9s cubic-bezier(0.4,0,0.2,1) both' }} />
-      </div>
+      <SensorSparkline timestamp={truck.lastUpdated} temperature={truck.temperatureC} color={riskColor} />
 
       {/* Temp value */}
       <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, textAlign: 'right', color: riskColor }}>
-        {truck.temperatureC != null ? `${truck.temperatureC.toFixed(1)}°C` : '—'}
+        {truck.temperatureC != null ? `${truck.temperatureC.toFixed(2)}°C` : '—'}
       </span>
 
       {/* Risk label */}
@@ -152,7 +148,7 @@ function SensorRow({ truck, onClick }: {
         color: riskColor,
         textAlign: 'right',
       }}>
-        {truck.riskLevel}
+        <time dateTime={truck.lastUpdated}>{truck.lastUpdated ? new Date(truck.lastUpdated).toLocaleTimeString([], { hour12: false }) : 'Awaiting'}</time>
       </span>
     </div>
   )
@@ -249,7 +245,7 @@ export function CommandCenter() {
             </div>
           </div>
           <div style={{ flex: 1, minHeight: 0 }}>
-            <LiveMap trucks={trucks} onTruckClick={id => navigate(`/trucks/${id}`)} />
+            {trucks.length > 0 && <LiveMap trucks={trucks} onTruckClick={id => navigate(`/trucks/${id}`)} />}
           </div>
           <ShipToShelf />
         </div>
@@ -261,6 +257,7 @@ export function CommandCenter() {
           <div style={{ ...card, maxHeight: '44%', display: 'flex', flexDirection: 'column' }}>
             <div style={cardHead}>
               <SectionLabel>Active incidents</SectionLabel>
+              <a href="/impact#incident-history">Past incidents →</a>
               {openCount > 0 && (
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--color-risk-critical)' }}>
                   {openCount} open
@@ -278,7 +275,7 @@ export function CommandCenter() {
               <SectionLabel>Sensor monitoring</SectionLabel>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--color-text-secondary)' }}>
                 <ThermometerIcon size={12} />
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10 }}>TEMP · RISK</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10 }}>TEMP · LAST SAMPLE</span>
               </div>
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: '4px 2px' }}>

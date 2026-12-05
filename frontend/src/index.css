@@ -421,3 +421,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
 @keyframes bar-fill-in {
   from { width: 0 !important; }
 }
+
+@media (max-width: 820px) {
+  .vehicle-detail-body { display: block !important; overflow: auto !important; }
+  .vehicle-detail-body > div:first-child > div { flex-shrink: 0; }
+  .vehicle-charts { margin-top: 10px; grid-template-rows: repeat(3, 220px) !important; }
+}
