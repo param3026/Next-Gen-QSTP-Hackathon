@@ -28,6 +28,15 @@ def _wire(device="TRUCK-T102", temp=3.5, **over):
     return msg
 
 
+def test_dashboard_entry_points(client):
+    for path in ("/", "/ops", "/disruptions", "/fleet", "/impact", "/trucks/T101"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/html")
+        assert '<div id="root">' in response.text
+    assert client.get("/api").json()["endpoints"]["websocket"] == "/ws/live"
+
+
 def test_healthz_reports_fallback_cache(client):
     body = client.get("/healthz").json()
     assert body["status"] == "ok"

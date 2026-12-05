@@ -95,7 +95,11 @@ app.include_router(model.router)
 app.include_router(resilience.router)
 
 
-@app.get("/api" if settings.static_dir else "/", tags=["meta"])
+dashboard_dir = Path(settings.static_dir) if settings.static_dir else Path(__file__).resolve().parents[1] / "frontend" / "dist"
+serve_dashboard = bool(settings.static_dir) or (dashboard_dir / "index.html").is_file()
+
+
+@app.get("/api" if serve_dashboard else "/", tags=["meta"])
 def root() -> dict:
     return {
         "name": settings.app_name,
@@ -155,9 +159,8 @@ async def ws_live(socket: WebSocket) -> None:
         manager.disconnect(socket)
 
 
-if settings.static_dir:
-    static = StaticFiles(directory=settings.static_dir, html=True)
-    index = Path(settings.static_dir) / "index.html"
+if serve_dashboard:
+    index = dashboard_dir / "index.html"
     if not index.is_file():
         raise RuntimeError(f"Build the React frontend before starting HISN: missing {index}")
 
@@ -169,4 +172,4 @@ if settings.static_dir:
     def dashboard_page():
         return FileResponse(index)
 
-    app.mount("/", static, name="dashboard")
+    app.mount("/", StaticFiles(directory=dashboard_dir, html=True), name="dashboard")
