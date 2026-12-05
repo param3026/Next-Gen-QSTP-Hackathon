@@ -3,22 +3,19 @@ import { useTheme } from '../../hooks/useTheme'
 import { BrandMark } from './BrandMark'
 import { GridIcon, BoltIcon, TruckIcon, BarChartIcon, SunIcon, MoonIcon } from '../icons'
 
-// All colors come from CSS variables — the sidebar automatically
-// uses the light palette in light mode and the dark palette in dark mode.
-// Light mode: white sidebar with teal accent.
-// Dark mode:  logo-face (#09141A) with neon mint accent.
-
 const links = [
-  { to: '/ops',         label: 'OPS',    Icon: GridIcon,     title: 'Command Center' },
-  { to: '/disruptions', label: 'SHOCK',  Icon: BoltIcon,     title: 'Supply Shock Response' },
-  { to: '/fleet',       label: 'FLEET',  Icon: TruckIcon,    title: 'Fleet & Vessels' },
-  { to: '/impact',      label: 'IMPACT', Icon: BarChartIcon, title: 'Impact & History' },
+  { to: '/ops', label: 'Operations', Icon: GridIcon },
+  { to: '/disruptions', label: 'Disruptions', Icon: BoltIcon },
+  { to: '/fleet', label: 'Fleet', Icon: TruckIcon },
+  { to: '/impact', label: 'Impact', Icon: BarChartIcon },
 ]
 
 export function Sidebar() {
   const { theme, toggleTheme } = useTheme()
+  const nextTheme = theme === 'dark' ? 'light' : 'dark'
 
   return (
+<<<<<<< Updated upstream
     <aside style={{
       width: 64,
       background: 'var(--color-sidebar)',
@@ -41,106 +38,42 @@ export function Sidebar() {
         style={{ marginBottom: 18, display: 'block', outline: 'none' }}
       >
         <BrandMark size={29} />
+=======
+    <aside className="app-sidebar">
+      <NavLink to="/" title="HISN home" aria-label="HISN home" className="brand-link">
+        <BrandMark size={42} />
+        <span className="brand-copy">
+          <strong>HISN <span lang="ar">حصن</span></strong>
+          <small>Food resilience operations</small>
+        </span>
+>>>>>>> Stashed changes
       </NavLink>
 
-      {/* Nav items */}
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', padding: '0 6px' }}>
-        {links.map(({ to, label, Icon, title }) => (
+      <p className="sidebar-section-label">Workspace</p>
+      <nav className="sidebar-nav" aria-label="Dashboard">
+        {links.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
             to={to}
-            title={title}
-            style={({ isActive }) => ({
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 4,
-              padding: '9px 4px',
-              borderRadius: 7,
-              textDecoration: 'none',
-              transition: 'background 0.12s',
-              background: isActive ? 'var(--color-sidebar-active-bg)' : 'transparent',
-              color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
-            })}
+            className={({ isActive }) => `sidebar-link${isActive ? ' is-active' : ''}`}
           >
-            {({ isActive }) => (
-              <>
-                <Icon
-                  size={17}
-                  style={{
-                    color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
-                    opacity: isActive ? 1 : 0.65,
-                    transition: 'color 0.12s, opacity 0.12s',
-                  }}
-                />
-                <span style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 8.5,
-                  fontWeight: 600,
-                  letterSpacing: '0.08em',
-                  color: isActive ? 'var(--color-sidebar-active-text)' : 'var(--color-sidebar-text)',
-                  opacity: isActive ? 1 : 0.65,
-                  transition: 'color 0.12s, opacity 0.12s',
-                }}>
-                  {label}
-                </span>
-              </>
-            )}
+            <Icon size={18} />
+            <span>{label}</span>
           </NavLink>
         ))}
       </nav>
 
-      {/* Spacer */}
-      <div style={{ flex: 1 }} />
-
-      {/* Theme toggle */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        style={{
-          width: 44,
-          height: 36,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 3,
-          borderRadius: 7,
-          border: 'none',
-          background: 'transparent',
-          cursor: 'pointer',
-          color: 'var(--color-sidebar-text)',
-          opacity: 0.6,
-          transition: 'opacity 0.12s, background 0.12s',
-        }}
-        onMouseEnter={e => {
-          const b = e.currentTarget as HTMLButtonElement
-          b.style.opacity = '1'
-          b.style.background = 'var(--color-sidebar-active-bg)'
-        }}
-        onMouseLeave={e => {
-          const b = e.currentTarget as HTMLButtonElement
-          b.style.opacity = '0.6'
-          b.style.background = 'transparent'
-        }}
-      >
-        {theme === 'dark'
-          ? <SunIcon  size={15} style={{ color: 'var(--color-sidebar-text)' }} />
-          : <MoonIcon size={15} style={{ color: 'var(--color-sidebar-text)' }} />
-        }
-        <span style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 8,
-          fontWeight: 600,
-          letterSpacing: '0.07em',
-          color: 'var(--color-sidebar-text)',
-        }}>
-          {theme === 'dark' ? 'LIGHT' : 'DARK'}
-        </span>
-      </button>
+      <div className="sidebar-spacer" />
+      <div className="sidebar-footer">
+        <button type="button" onClick={toggleTheme} className="sidebar-action" aria-label={`Switch to ${nextTheme} theme`}>
+          {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+          <span>Use {nextTheme} theme</span>
+        </button>
+        <NavLink to="/" className="sidebar-action">
+          <span aria-hidden="true">←</span>
+          <span>Back to website</span>
+        </NavLink>
+      </div>
     </aside>
   )
 }

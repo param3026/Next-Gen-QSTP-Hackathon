@@ -28,8 +28,9 @@ export const RISK_COLORS: Record<string, string> = {
   CRITICAL: 'var(--color-risk-critical)',
 }
 
-// Place markers stay neutral — DESIGN.md reserves risk colours for risk state.
+// Place markers use stable theme-aware colors; risk colors are reserved for vehicles.
 export const PLACE_COLORS = {
-  warehouse: 'var(--color-text-secondary)',
-  store: 'var(--color-text-primary)',
+  warehouse: 'var(--color-map-warehouse)',
+  store: 'var(--color-map-store)',
+  port: 'var(--color-map-port)',
 }

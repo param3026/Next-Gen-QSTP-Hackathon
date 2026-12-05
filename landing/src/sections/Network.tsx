@@ -27,7 +27,7 @@ export default function Network() {
   const live = status === 'live' && trucks.length > 0
 
   return (
-    <section className="border-y border-border/50 bg-[#091419]">
+    <section id="network" className="border-y border-border/50 bg-[#091419]">
       <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <SectionHeader eyebrow={network.eyebrow} title={network.title} body={network.body} from="left" />
@@ -44,7 +44,7 @@ export default function Network() {
             <Reveal delay={100} className="mt-8">
               <div className="overflow-hidden rounded-md border border-border/70">
                 <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-surface px-4 py-2.5">
-                  <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] text-text-secondary uppercase">
+                  <p className="flex items-center gap-2 font-sans text-[11px] tracking-[0.1em] text-text-secondary uppercase">
                     <span aria-hidden className="pulse-dot size-1.5 rounded-full bg-risk-critical" />
                     Fleet right now
                   </p>
@@ -66,10 +66,10 @@ export default function Network() {
                           className={`size-2 shrink-0 rounded-full ${t.activeIncident ? 'pulse-dot' : ''}`}
                           style={{ background: riskColor[t.riskLevel] }}
                         />
-                        <span className="font-mono text-white">{t.id}</span>
+                        <span className="font-sans text-white">{t.id}</span>
                         <span className="truncate text-text-secondary">{t.product}</span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-4 font-mono text-xs">
+                      <span className="flex shrink-0 items-center gap-4 font-sans text-xs">
                         <span className={t.temperatureC !== null && !t.refrigerationOn ? 'text-risk-critical' : 'text-text-primary'}>
                           {t.temperatureC !== null ? `${t.temperatureC.toFixed(1)} °C` : 'n/a'}
                         </span>

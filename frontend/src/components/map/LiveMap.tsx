@@ -79,7 +79,7 @@ function createTruckIcon(riskLevel: string, isActive: boolean) {
 
 /* ── Location icons ────────────────────────────────────────── */
 function createPortIcon() {
-  const c = '#0B5FFF'
+  const c = PLACE_COLORS.port
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38">
     <circle cx="19" cy="19" r="17" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="2"/>
     <!-- Anchor symbol -->
@@ -225,12 +225,12 @@ const MapLocations = memo(function MapLocations() {
       {PORTS.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lon]} icon={createPortIcon()}>
           <Tooltip direction="top" offset={[0, -20]} permanent opacity={0.9}>
-            <span style={{ fontWeight: 700, fontSize: 10, color: '#0B5FFF', letterSpacing: '0.08em' }}>
+            <span style={{ fontWeight: 700, fontSize: 10, color: PLACE_COLORS.port, letterSpacing: '0.08em' }}>
               ⚓ {p.name.toUpperCase()}
             </span>
           </Tooltip>
           <Popup>
-            <LocationPopup name={p.name} type="SUPPLY PORT" color="#0B5FFF" />
+            <LocationPopup name={p.name} type="SUPPLY PORT" color={PLACE_COLORS.port} />
           </Popup>
         </Marker>
       ))}
@@ -303,7 +303,41 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
       <MapLocations />
       {/* ── Trucks — only render markers once GPS is known ────── */}
       {trucks.filter((t) => t.latitude != null && t.longitude != null).map((truck) => (
+<<<<<<< Updated upstream
         <VehicleMarker key={truck.id} truck={truck} onTruckClick={onTruckClick} />
+=======
+        <Marker
+          key={truck.id}
+          position={[truck.latitude!, truck.longitude!]}
+          icon={truck.vehicleType === 'vessel'
+            ? createVesselIcon(truck.riskLevel, truck.activeIncident)
+            : createTruckIcon(truck.riskLevel, truck.activeIncident)}
+          eventHandlers={{ click: () => onTruckClick(truck.id) }}
+        >
+          <Popup>
+            <div style={{ minWidth: 140 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                <span style={{ fontWeight: 700, fontSize: 13 }}>{truck.id}</span>
+                <span style={{ fontSize: 10, letterSpacing: '0.06em', fontWeight: 600, color: RISK_COLORS[truck.riskLevel] }}>
+                  {truck.riskLevel}
+                </span>
+              </div>
+              <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, marginBottom: 2 }}>
+                {truck.temperatureC != null ? truck.temperatureC.toFixed(1) : '—'}°C · {truck.humidityPct ?? '—'}% RH
+              </div>
+              <div style={{ fontFamily: 'var(--font-sans)', fontSize: 11, opacity: 0.7 }}>
+                {truck.speedKmh} km/h · Score {truck.riskScore}
+              </div>
+              <button
+                onClick={() => onTruckClick(truck.id)}
+                style={{ marginTop: 8, fontSize: 11, color: 'var(--color-primary)', letterSpacing: '0.04em', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                VIEW DETAILS →
+              </button>
+            </div>
+          </Popup>
+        </Marker>
+>>>>>>> Stashed changes
       ))}
     </MapContainer>
   )

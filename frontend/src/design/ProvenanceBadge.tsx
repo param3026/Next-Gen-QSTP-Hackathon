@@ -1,23 +1,8 @@
-import { clsx } from './clsx'
 import Pill, { PillDot } from './Pill'
 import { PROVENANCE_LABEL, type ProvenanceKind } from './types'
 
-// DESIGN.md → Components → Data Provenance Badges
-const VARIANT_CLASSES: Record<ProvenanceKind, string> = {
-  measured: 'bg-provenance-measured-fill border-provenance-measured-border text-provenance-measured-fg',
-  calculated: 'bg-provenance-calculated-fill border-provenance-calculated-border text-provenance-calculated-fg',
-  predicted: 'bg-provenance-predicted-fill border-provenance-predicted-border text-provenance-predicted-fg',
-  recommended: 'bg-provenance-recommended-fill border-provenance-recommended-border text-provenance-recommended-fg',
-  finance: 'bg-provenance-finance-fill border-provenance-finance-border text-provenance-finance-fg',
-}
-
-const DOT_CLASSES: Record<ProvenanceKind, string> = {
-  measured: 'bg-provenance-measured-dot',
-  calculated: 'bg-provenance-calculated-dot',
-  predicted: 'bg-provenance-predicted-dot',
-  recommended: 'bg-provenance-recommended-dot',
-  finance: 'bg-provenance-finance-dot',
-}
+const colorToken = (kind: ProvenanceKind, property: 'fill' | 'border' | 'fg' | 'dot') =>
+  `var(--color-provenance-${kind}-${property})`
 
 interface ProvenanceBadgeProps {
   kind: ProvenanceKind
@@ -39,13 +24,21 @@ export default function ProvenanceBadge({ kind, className, compact }: Provenance
         role="img"
         aria-label={`${PROVENANCE_LABEL[kind]} value`}
         title={PROVENANCE_LABEL[kind]}
-        className={clsx('inline-block h-2 w-2 shrink-0 rounded-full', DOT_CLASSES[kind], className)}
+        className={['inline-block h-2 w-2 shrink-0 rounded-full', className].filter(Boolean).join(' ')}
+        style={{ backgroundColor: colorToken(kind, 'dot') }}
       />
     )
   }
   return (
-    <Pill className={clsx('px-2 text-label-code uppercase', VARIANT_CLASSES[kind], className)}>
-      <PillDot className={DOT_CLASSES[kind]} />
+    <Pill
+      className={['px-2 text-label-code uppercase', className].filter(Boolean).join(' ')}
+      style={{
+        backgroundColor: colorToken(kind, 'fill'),
+        borderColor: colorToken(kind, 'border'),
+        color: colorToken(kind, 'fg'),
+      }}
+    >
+      <PillDot style={{ backgroundColor: colorToken(kind, 'dot') }} />
       {PROVENANCE_LABEL[kind]}
     </Pill>
   )

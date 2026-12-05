@@ -20,7 +20,7 @@ export const nav = [
 
 export const hero = {
   eyebrow: 'Gulf Food Resilience Platform · منصة صمود الغذاء الخليجي',
-  title: 'Qatar imports 80 % of its food. We make sure it arrives safe.',
+  title: 'When the cold breaks, HISN responds.',
   body:
     'HISN monitors every cold-chain link in real time — from Hamad Port to the last refrigerated truck — measuring exactly how much safe life a failure has cost, then choosing the response that saves the most food.',
   primaryCta: 'See it in action',

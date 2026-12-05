@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
-import Reveal, { useInView, type RevealFrom } from './Reveal'
-import SplitWords from './SplitWords'
+import Reveal, { type RevealFrom } from './Reveal'
 
-// Eyebrow and body slide in from `from`; the title's words follow one by one.
 export default function SectionHeader({
   eyebrow,
   title,
@@ -16,25 +14,19 @@ export default function SectionHeader({
   aside?: ReactNode
   from?: RevealFrom
 }) {
-  const [ref, visible] = useInView<HTMLHeadingElement>()
   return (
     <div className="max-w-3xl">
-      <Reveal from={from}>
-        <p className="mb-3 font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">{eyebrow}</p>
-      </Reveal>
-      <h2
-        ref={ref}
-        className="text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance text-white sm:text-4xl"
-      >
-        <SplitWords text={title} show={visible} from={from} delay={100} />
+      <p className="section-eyebrow">{eyebrow}</p>
+      <h2 className="text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance text-white sm:text-4xl">
+        {title}
       </h2>
       {body && (
-        <Reveal from={from} delay={250}>
+        <Reveal from={from}>
           <p className="mt-4 text-base leading-relaxed text-pretty text-text-secondary sm:text-lg">{body}</p>
         </Reveal>
       )}
       {aside && (
-        <Reveal from={from} delay={350} className="mt-4">
+        <Reveal from={from} className="mt-4">
           {aside}
         </Reveal>
       )}

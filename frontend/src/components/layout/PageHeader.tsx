@@ -1,8 +1,6 @@
 import { BrandMark } from './BrandMark'
 import type { ReactNode } from 'react'
 
-// Clean minimal header — no decorative strips, no colored borders.
-// 48px height, white surface, 1px bottom border. That's it.
 export function PageHeader({
   title,
   leading,
@@ -15,17 +13,7 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <header style={{
-      height: 48,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '0 20px',
-      gap: 16,
-      background: 'var(--color-surface)',
-      borderBottom: '1px solid var(--color-border)',
-      flexShrink: 0,
-    }}>
+    <header className="page-header">
       {/* Left side */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         {leading}
@@ -33,6 +21,7 @@ export function PageHeader({
           <span style={{ width: 1, height: 14, background: 'var(--color-border)', flexShrink: 0 }} />
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+<<<<<<< Updated upstream
           <BrandMark size={24} />
           <span style={{ color: 'var(--color-border)', userSelect: 'none' }}>/</span>
           <h1 style={{
@@ -45,6 +34,13 @@ export function PageHeader({
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
           }}>
+=======
+          <span className="page-header-brand">
+            HISN
+          </span>
+          <span className="page-header-separator" aria-hidden="true">/</span>
+          <h1 style={{ margin: 0, color: 'var(--color-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+>>>>>>> Stashed changes
             {title}
           </h1>
         </div>

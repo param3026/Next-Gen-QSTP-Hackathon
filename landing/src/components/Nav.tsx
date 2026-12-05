@@ -13,16 +13,12 @@ export default function Nav() {
   }, [])
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled ? 'border-b border-border/60 bg-base/95' : 'border-b border-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="#top" aria-label={`${brand.name} حصن — back to top`} className="text-white">
-          <Logo size={28} />
+    <header className={`landing-nav${scrolled ? ' is-scrolled' : ''}`}>
+      <nav className="landing-nav-inner" aria-label="Main navigation">
+        <a href="#top" aria-label={`${brand.name} ${brand.nameAr} — back to top`} className="hero-brand">
+          <Logo size={42} wordmarkSize="1.18rem" />
         </a>
-        <ul className="hidden items-center gap-7 text-sm text-text-secondary md:flex">
+        <ul className="landing-nav-links">
           {nav.map((item) => (
             <li key={item.href}>
               <a href={item.href} className="transition-colors hover:text-white">
@@ -31,13 +27,7 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <a
-          href={APP_URL}
-          className="btn-shine shrink-0 rounded-sm bg-primary px-3.5 py-2 text-xs font-semibold tracking-[0.04em] text-on-accent transition-colors hover:bg-primary-dim"
-        >
-          <span className="sm:hidden">Dashboard</span>
-          <span className="hidden sm:inline">Open HISN Dashboard</span>
-        </a>
+        <a href={APP_URL} className="landing-nav-dashboard">Dashboard</a>
       </nav>
     </header>
   )

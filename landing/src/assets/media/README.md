@@ -1,13 +1,16 @@
 # Landing media
 
 Background footage. `src/components/BackgroundVideo.tsx` picks these names up
-automatically (Vite `import.meta.glob`), with no code change. Each clip ships as
+automatically (Vite `import.meta.glob`), with no code change. Add the landing
+hero clip as `hero-video.mp4` (and optionally `hero-video-poster.jpg`) in this
+folder. Each clip ships as
 `<name>.webm` (VP9, preferred), `<name>.mp4` (H.264 fallback for Safari) and
 `<name>-poster.jpg` (first frame; shown while loading and under reduced motion).
 
 | Name | Source | Used by | Loop |
 |---|---|---|---|
-| `hero` | `output-5` · reefer truck crossing the desert | Hero background; journey chapter 04 (Failure) | cross-fade |
+| `hero-video` | Landing-page hero footage | Landing hero background | seamless loop |
+| `hero` | `output-5` · reefer truck crossing the desert | Journey chapter 04 (Failure) | cross-fade |
 | `port` | `output-2` · container ship at the quay | Journey chapter 01 (Arrival) | cross-fade, last 0.5 s dropped (camera lurch) |
 | `lift` | `output-3` · gantry crane lifting a container | Journey chapter 02 (Telemetry) | ping-pong + baked drift (12 s) |
 | `handover` | `output-4` · container going onto trucks | Journey chapter 03 (Handover) | first 3 s at 1x, tail at 1.5x, cross-fade |
@@ -43,7 +46,8 @@ ffmpeg -i in.mp4 -an -filter_complex "[0:v]$G,format=yuv420p,split[a][b];[b]reve
   -c:v libx264 -preset slow -crf 25 -g 24 -movflags +faststart name.mp4
 ```
 
-If a file is missing, the hero falls back to its CSS background, so the page
-never breaks. Keep clips short (5–10 s), silent, 16:9, and under ~2 MB each.
+If `hero-video.mp4` is missing, the landing hero falls back to its CSS
+background, so the page never breaks. Keep clips short (5–10 s), silent, 16:9,
+and under ~2 MB each.
 The footage is AI-generated and decorative; it is tagged AI-GENERATED on the
 page and must never be presented as a real truck, camera feed or measurement.

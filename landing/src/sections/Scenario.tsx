@@ -75,7 +75,7 @@ export default function Scenario() {
                   className="absolute top-1.5 -left-[29px] size-2.5 rounded-full ring-4 ring-base"
                   style={{ background: toneColor[step.tone] }}
                 />
-                <p className="font-mono text-xs text-text-secondary">{step.t}</p>
+                <p className="font-sans text-xs text-text-secondary">{step.t}</p>
                 <p className="mt-0.5 font-semibold text-white">{step.label}</p>
                 <p className="text-sm text-text-secondary">{step.detail}</p>
               </li>
@@ -87,10 +87,10 @@ export default function Scenario() {
         <Reveal delay={120} from="right">
           <div className="lift rounded-md border border-border/70 bg-surface p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-3 font-mono text-2xl font-medium text-white">
+              <p className="flex items-center gap-3 font-sans text-2xl font-medium text-white">
                 {card.id}
                 {live && (
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] text-risk-critical uppercase">
+                  <span className="inline-flex items-center gap-1.5 font-sans text-[11px] tracking-[0.08em] text-risk-critical uppercase">
                     <span aria-hidden className="pulse-dot size-1.5 rounded-full bg-risk-critical" />
                     Live
                   </span>
@@ -114,7 +114,7 @@ export default function Scenario() {
             >
               {card.temps.map((c, i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-                  <span className="font-mono text-[11px] text-text-primary">{c.toFixed(1)}</span>
+                  <span className="font-sans text-[11px] text-text-primary">{c.toFixed(1)}</span>
                   <div
                     className="grow-y w-full rounded-t-sm"
                     style={{
@@ -140,18 +140,18 @@ export default function Scenario() {
                     w.selected ? 'selected-pulse border-primary bg-primary/10' : 'border-border/70 bg-base/40'
                   }`}
                 >
-                  <p className="font-mono text-sm text-white">{w.id}</p>
+                  <p className="font-sans text-sm text-white">{w.id}</p>
                   {w.name && <p className="truncate text-xs text-text-secondary">{w.name}</p>}
-                  <p className="font-mono text-xs text-text-secondary">{w.etaMin} min</p>
+                  <p className="font-sans text-xs text-text-secondary">{w.etaMin} min</p>
                   {w.lossPct !== null && (
-                    <p className="font-mono text-xs text-text-secondary">{w.lossPct.toFixed(1)}% loss</p>
+                    <p className="font-sans text-xs text-text-secondary">{w.lossPct.toFixed(1)}% loss</p>
                   )}
                 </li>
               ))}
             </ul>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
-              <p className="flex items-center gap-2 font-mono text-lg text-primary">
+              <p className="flex items-center gap-2 font-sans text-lg text-primary">
                 {card.action} → {card.target}
                 {live && <ProvenanceTag tag="OPTIMIZED" />}
               </p>
@@ -161,9 +161,9 @@ export default function Scenario() {
                 </p>
                 {/* No figure is shown until the engine has computed one; the page never invents it. */}
                 {card.savedKg === null && card.savedQar === null ? (
-                  <p className="font-mono text-lg text-text-secondary">kg · QAR, per incident</p>
+                  <p className="font-sans text-lg text-text-secondary">kg · QAR, per incident</p>
                 ) : (
-                  <p className="font-mono text-lg text-white">
+                  <p className="font-sans text-lg text-white">
                     {card.savedKg !== null ? `${card.savedKg.toFixed(1)} kg` : '— kg'} ·{' '}
                     {card.savedQar !== null ? `${Math.round(card.savedQar).toLocaleString('en-US')} QAR` : '— QAR'}
                   </p>

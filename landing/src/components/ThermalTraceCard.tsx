@@ -121,7 +121,7 @@ export default function ThermalTraceCard() {
     <div ref={rootRef} className="float-slow relative w-full rounded-lg border border-border/70 bg-surface/90 p-5 shadow-[0_30px_80px_-30px_rgba(47,228,202,0.30)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-2 font-mono text-xs tracking-[0.1em] text-text-secondary uppercase">
+          <p className="flex items-center gap-2 font-sans text-xs tracking-[0.1em] text-text-secondary uppercase">
             HISN Sensor Monitor
             {live && (
               <span className="inline-flex items-center gap-1.5 text-risk-critical">
@@ -130,7 +130,7 @@ export default function ThermalTraceCard() {
               </span>
             )}
           </p>
-          <p className="mt-1 font-mono text-lg text-white">
+          <p className="mt-1 font-sans text-lg text-white">
             {truckId}{' '}
             <span className="text-sm text-text-secondary">
               · {massKg} kg {cargo.toLowerCase()}
@@ -144,14 +144,14 @@ export default function ThermalTraceCard() {
 
       <div className="mt-5 flex items-end justify-between gap-4">
         <p
-          className="font-mono text-5xl font-medium tracking-tight transition-colors duration-500 sm:text-6xl"
+          className="font-sans text-5xl font-medium tracking-tight transition-colors duration-500 sm:text-6xl"
           style={{ color: breached ? 'var(--color-risk-critical)' : 'var(--color-risk-low)' }}
         >
           {reading.toFixed(1)}
           <span className="ml-1 text-2xl text-text-secondary">°C</span>
         </p>
         <span
-          className={`mb-2 inline-flex items-center gap-2 rounded-sm border px-2 py-1 font-mono text-[11px] tracking-[0.08em] transition-colors duration-500 ${
+          className={`mb-2 inline-flex items-center gap-2 rounded-sm border px-2 py-1 font-sans text-[11px] tracking-[0.08em] transition-colors duration-500 ${
             breached ? 'border-risk-critical/50 text-risk-critical' : 'border-risk-low/40 text-risk-low'
           }`}
         >
@@ -194,12 +194,12 @@ export default function ThermalTraceCard() {
               strokeDasharray={c === safeMax ? '4 4' : undefined}
               opacity="0.6"
             />
-            <text x={PAD.l - 8} y={y(c) + 4} textAnchor="end" className="fill-text-secondary font-mono text-[10px]">
+            <text x={PAD.l - 8} y={y(c) + 4} textAnchor="end" className="fill-text-secondary font-sans text-[10px]">
               {c}°
             </text>
           </g>
         ))}
-        <text x={W - PAD.r} y={limitY - 6} textAnchor="end" className="fill-risk-critical font-mono text-[10px]">
+        <text x={W - PAD.r} y={limitY - 6} textAnchor="end" className="fill-risk-critical font-sans text-[10px]">
           safe limit
         </text>
 
@@ -226,7 +226,7 @@ export default function ThermalTraceCard() {
           <circle r="4.5" fill={breached ? 'var(--color-risk-critical)' : 'var(--color-primary)'} />
         </g>
       </svg>
-      <p className="mt-1 font-mono text-[10px] tracking-[0.06em] text-text-secondary uppercase">
+      <p className="mt-1 font-sans text-[10px] tracking-[0.06em] text-text-secondary uppercase">
         {live ? 'Stored readings · last 10 min · from the command center' : 'Example · refrigeration failure'}
       </p>
 
@@ -236,10 +236,10 @@ export default function ThermalTraceCard() {
             done ? 'translate-y-0 border-primary/60 bg-primary/10 opacity-100' : 'translate-y-2 border-border/60 opacity-0'
           }`}
         >
-          <span className="flex items-center gap-2 font-mono text-xs tracking-[0.08em] text-text-secondary uppercase">
+          <span className="flex items-center gap-2 font-sans text-xs tracking-[0.08em] text-text-secondary uppercase">
             Decision {live && <ProvenanceTag tag="OPTIMIZED" />}
           </span>
-          <span className="font-mono text-sm text-primary">
+          <span className="font-sans text-sm text-primary">
             {action} → {target}
           </span>
         </div>

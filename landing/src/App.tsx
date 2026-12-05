@@ -4,6 +4,7 @@ import Architecture from '@/sections/Architecture'
 import CallToAction from '@/sections/CallToAction'
 import Footer from '@/sections/Footer'
 import Hero from '@/sections/Hero'
+import ScrollTruck from '@/components/ScrollTruck'
 import Journey from '@/sections/Journey'
 import LiveStats from '@/sections/LiveStats'
 import Network from '@/sections/Network'
@@ -16,7 +17,7 @@ export default function App() {
   return (
     <LiveProvider>
       <Nav />
-      <main>
+      <main className="landing-main">
         <Hero />
         <LiveStats />
         <Problem />
@@ -27,6 +28,7 @@ export default function App() {
         <Provenance />
         <Architecture />
         <CallToAction />
+        <ScrollTruck />
       </main>
       <Footer />
     </LiveProvider>

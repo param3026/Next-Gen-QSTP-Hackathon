@@ -9,9 +9,9 @@ interface Props {
 export function StatCard({ label, value, unit, highlight, dim }: Props) {
   return (
     <div
-      className={`bg-surface border rounded-md p-3 flex flex-col gap-1 [animation:slide-in-up_0.4s_ease-out_both] transition-all duration-300 ${
+      className={`bg-surface border rounded-md p-3 flex flex-col gap-1 transition-colors duration-200 ${
         highlight
-          ? 'border-risk-critical [animation:glow-critical_2s_ease-in-out_infinite]'
+          ? 'border-risk-critical'
           : 'border-border hover:border-primary/40'
       }`}
     >
@@ -20,13 +20,13 @@ export function StatCard({ label, value, unit, highlight, dim }: Props) {
       </span>
       <div className="flex items-baseline gap-1.5">
         <span
-          className={`font-mono text-[22px] font-semibold leading-none [animation:count-up_0.5s_ease-out_both] ${
+          className={`font-sans tabular-nums text-[22px] font-semibold leading-none ${
             highlight ? 'text-risk-critical' : dim ? 'text-text-secondary' : 'text-text-primary'
           }`}
         >
           {value}
         </span>
-        {unit && <span className="text-[11px] text-text-secondary font-mono">{unit}</span>}
+        {unit && <span className="text-[11px] text-text-secondary font-sans">{unit}</span>}
       </div>
     </div>
   )

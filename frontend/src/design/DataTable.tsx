@@ -55,7 +55,7 @@ export function Tr({ children, statusTier, className }: TrProps) {
 }
 
 interface TdProps extends TdHTMLAttributes<HTMLTableCellElement> {
-  /** Right-aligns in monospace — use for every metric, currency, and duration. */
+  /** Right-aligns numeric values for consistent scanning. */
   numeric?: boolean
 }
 

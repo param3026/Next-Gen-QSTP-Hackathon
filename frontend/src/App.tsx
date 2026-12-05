@@ -16,9 +16,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       const e = this.state.error as Error
       return (
-        <div style={{ padding: 32, fontFamily: 'monospace', background: '#FEE2E2', minHeight: '100vh' }}>
-          <h2 style={{ color: '#DC2626', marginBottom: 8 }}>Runtime Error — please screenshot this</h2>
-          <pre style={{ color: '#7f1d1d', whiteSpace: 'pre-wrap', fontSize: 13 }}>{e.message}\n\n{e.stack}</pre>
+        <div style={{ padding: 32, fontFamily: 'var(--font-sans)', background: '#0D1A20', color: '#CCF0F3', minHeight: '100vh' }}>
+          <h2 style={{ color: '#FB7185', marginBottom: 8 }}>Something went wrong</h2>
+          <pre style={{ color: '#CCF0F3', fontFamily: 'var(--font-sans)', whiteSpace: 'pre-wrap', fontSize: 13 }}>{e.message}\n\n{e.stack}</pre>
         </div>
       )
     }
@@ -99,11 +99,17 @@ function AppShell() {
   }
 
   return (
+<<<<<<< Updated upstream
     <WebSocketProvider>
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--color-base)', color: 'var(--color-text-primary)' }}>
       <Sidebar />
       <main style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+=======
+    <div className="app-shell">
+      <Sidebar />
+      <main className="app-main">
+>>>>>>> Stashed changes
         <Routes>
           <Route path="/ops"          element={<CommandCenter />} />
           <Route path="/disruptions"  element={<Disruptions />} />
