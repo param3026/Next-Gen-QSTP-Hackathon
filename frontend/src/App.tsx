@@ -5,6 +5,13 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null }
   static getDerivedStateFromError(e: Error) { return { error: e } }
+  componentDidCatch(error: Error) {
+    if (error.message?.includes('Failed to fetch dynamically imported module') ||
+        error.message?.includes('Loading chunk') ||
+        error.message?.includes('Loading CSS chunk')) {
+      window.location.reload()
+    }
+  }
   render() {
     if (this.state.error) {
       const e = this.state.error as Error
@@ -24,16 +31,22 @@ import { PageHeader } from './components/layout/PageHeader'
 import { Sidebar } from './components/layout/Sidebar'
 import { WebSocketProvider } from './hooks/WebSocketProvider'
 import './hooks/useTheme'
-const CommandCenter = lazy(() => import('./pages/CommandCenter').then(m => ({ default: m.CommandCenter })))
-const Disruptions = lazy(() => import('./pages/Disruptions').then(m => ({ default: m.Disruptions })))
-const Fleet = lazy(() => import('./pages/Fleet').then(m => ({ default: m.Fleet })))
-const Impact = lazy(() => import('./pages/Impact').then(m => ({ default: m.Impact })))
-const TruckDetail = lazy(() => import('./pages/TruckDetail').then(m => ({ default: m.TruckDetail })))
 
-// Landing page is heavy (Three.js NetworkScene, video backgrounds) — lazy-load
-// it so the initial dashboard bundle stays small.
-const LandingPage = lazy(() => import('./landing/LandingPage'))
-const StyleGuideScreen = lazy(() => import('./screens/styleguide/StyleGuideScreen'))
+function lazyRetry<T extends Record<string, unknown>>(load: () => Promise<T>): Promise<T> {
+  return load().catch(() => {
+    window.location.reload()
+    return new Promise(() => {})
+  })
+}
+
+const CommandCenter = lazy(() => lazyRetry(() => import('./pages/CommandCenter')).then(m => ({ default: m.CommandCenter })))
+const Disruptions = lazy(() => lazyRetry(() => import('./pages/Disruptions')).then(m => ({ default: m.Disruptions })))
+const Fleet = lazy(() => lazyRetry(() => import('./pages/Fleet')).then(m => ({ default: m.Fleet })))
+const Impact = lazy(() => lazyRetry(() => import('./pages/Impact')).then(m => ({ default: m.Impact })))
+const TruckDetail = lazy(() => lazyRetry(() => import('./pages/TruckDetail')).then(m => ({ default: m.TruckDetail })))
+
+const LandingPage = lazy(() => lazyRetry(() => import('./landing/LandingPage')))
+const StyleGuideScreen = lazy(() => lazyRetry(() => import('./screens/styleguide/StyleGuideScreen')))
 const isDev = import.meta.env.DEV
 
 const queryClient = new QueryClient({
