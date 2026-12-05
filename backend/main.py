@@ -135,6 +135,11 @@ def healthz() -> dict:
     }
 
 
+@app.get("/pitch.mp4", include_in_schema=False)
+def pitch_video() -> FileResponse:
+    return FileResponse(Path(__file__).resolve().parents[1] / "pitch" / "HISN-pitch.mp4", media_type="video/mp4")
+
+
 @app.get("/control", include_in_schema=False)
 def control_panel() -> FileResponse:
     """A standalone manual-control panel, deliberately separate from the app."""
