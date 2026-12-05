@@ -21,6 +21,16 @@ coldchain.db
 *.pptx
 
 # Working / draft design files (not the canonical DESIGN.md)
-"New DESIGN  (1).md"
-"New DESIGN  (2).md"
 New DESIGN*.md
+
+# Removed from repo — not part of the running app
+plan.md
+HANDOFF.md
+STAGE2_LAPTOP.md
+image.png
+Open Dashboard.cmd
+open_dashboard.py
+example/
+firmware/
+mdfile/
+training/
