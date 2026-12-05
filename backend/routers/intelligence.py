@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from ..config import settings
+from ..demo_impact import projection
 from ..context import build_context
 from ..db import session_scope
 from ..intelligence import engine, features as features_mod, forecasting, inventory_opt, knowledge, opendecider as laya_mod, llm as llm_mod, optimization, spoilage
@@ -229,8 +230,10 @@ def _collect_food_loss_rows(session) -> list[dict]:
 
 
 @router.get("/analytics/food-loss")
-def food_loss_analytics() -> dict:
+def food_loss_analytics(demo: bool = False) -> dict:
     with session_scope() as session:
+        if demo and settings.embedded_sim:
+            return projection(session)[0]
         latest = _collect_food_loss_rows(session)
 
         # Sum transported kg from the batches referenced by latest predictions
@@ -274,8 +277,10 @@ def food_loss_analytics() -> dict:
 
 
 @router.get("/analytics/food-loss/series")
-def food_loss_series() -> dict:
+def food_loss_series(demo: bool = False) -> dict:
     with session_scope() as session:
+        if demo and settings.embedded_sim:
+            return {"overTime": projection(session)[1], "byCause": [], "byProduct": [], "byWarehouse": []}
         latest = _collect_food_loss_rows(session)
         truck_ids = session.execute(select(Truck.id).order_by(Truck.id)).scalars().all()
 

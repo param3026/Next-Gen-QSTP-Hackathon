@@ -6,6 +6,8 @@ export function adaptFoodLossAnalytics(dto: FoodLossAnalyticsDto): FoodLossAnaly
   const resource = 'food-loss analytics'
   return {
     period: expectString(resource, 'period', dto.period),
+    activeRiskIds: dto.activeRiskIds,
+    recoveredInventoryKg: dto.recoveredInventoryKg,
     transportedKg: expectNumber(resource, 'transportedKg', dto.transportedKg),
     atRiskKg: expectNumber(resource, 'atRiskKg', dto.atRiskKg),
     lostKg: expectNumber(resource, 'lostKg', dto.lostKg),

@@ -108,8 +108,8 @@ class Truck:
 
         # advance along the route; traffic slows the advance as well
         route_s = max(self.info["route"]["duration_min"], 1.0) * 60.0
-        self.frac = (self.frac + (advance_speed / 60.0) * MAP_SPEED * dt_s / route_s) % 1.0
-        lat, lon = point_at(self.info["route"], self.frac)
+        self.frac = (self.frac + (advance_speed / 60.0) * MAP_SPEED * dt_s / route_s) % 2.0
+        lat, lon = point_at(self.info["route"], 1.0 - abs(1.0 - self.frac))
 
         g = abs(self.rng.gauss(0, 0.08)) + 0.02
         if self.clock < self.shock_until:

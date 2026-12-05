@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-D3jfb0Ew.js";var t=e();function n({size:e=36,className:n}){return(0,t.jsx)(`img`,{src:`/hisn-logo.jpg`,alt:`HISN | حصن — Gulf Food Resilience Platform`,height:e,className:n,style:{display:`block`,height:e,width:`auto`,maxWidth:`100%`,objectFit:`contain`}})}export{n as t};

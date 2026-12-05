@@ -1,13 +1,13 @@
 import type { SimulationScenario } from '../types'
 import { apiClient } from './client'
 
-export async function startSimulation(truckId?: string) {
-  const { data } = await apiClient.post('/api/simulation/start', truckId ? { truckId } : {})
+export async function startSimulation(truckId?: string, scenario: SimulationScenario = 'NORMAL') {
+  const { data } = await apiClient.post('/api/simulation/start', { truckId, scenario })
   return data
 }
 
 export async function stopSimulation(truckId?: string) {
-  const { data } = await apiClient.post('/api/simulation/stop', truckId ? { truckId } : {})
+  const { data } = await apiClient.post('/api/simulation/stop', { truckId, restoreNormal: true })
   return data
 }
 

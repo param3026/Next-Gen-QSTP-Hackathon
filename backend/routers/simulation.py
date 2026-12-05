@@ -31,6 +31,10 @@ ALLOWED_SCENARIOS = {
 def _record(truck_id: str | None, scenario: str, speed: float) -> str:
     run_id = f"SIM-{uuid.uuid4().hex[:8].upper()}"
     with session_scope() as session:
+        previous = update(SimulationRun).where(SimulationRun.status == "running")
+        if truck_id:
+            previous = previous.where(SimulationRun.truck_id == truck_id)
+        session.execute(previous.values(status="stopped", stopped_at=dt.datetime.now(dt.timezone.utc)))
         session.add(SimulationRun(
             id=run_id, truck_id=truck_id, scenario=scenario,
             speed_multiplier=speed, status="running",
@@ -79,7 +83,10 @@ def start(body: dict | None = Body(default=None)) -> dict:
 def stop(body: dict | None = Body(default=None)) -> dict:
     body = body or {}
     truck_id = body.get("truckId")
-    _publish(truck_id, {"paused": True})
+    if body.get("restoreNormal") and settings.embedded_sim:
+        _publish(truck_id, {"paused": False, "scenario": "NORMAL", "speedMultiplier": 1})
+    else:
+        _publish(truck_id, {"paused": True})
     with session_scope() as session:
         stmt = update(SimulationRun).where(SimulationRun.status == "running")
         if truck_id:

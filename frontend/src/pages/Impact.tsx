@@ -68,6 +68,10 @@ export function Impact() {
     truckId: b.truckId, risk: trucks.find(t => t.id === b.truckId)?.riskLevel ?? '—',
     rec: b.recommendation,
   }))
+  if (foodLoss?.recoveredInventoryKg) inventory.push({
+    batchId: 'DEMO-REC', product: 'Recovered demo stock', location: 'WH01',
+    qty: foodLoss.recoveredInventoryKg, truckId: undefined, risk: '—', rec: 'HOLD',
+  })
   const filteredHistory = historyFilter === 'ALL' ? allHistory : allHistory.filter(i => i.severity === historyFilter)
   const filteredInv = inventory.filter(b =>
     !invSearch || [b.product, b.batchId, b.location].some(v => v.toLowerCase().includes(invSearch.toLowerCase()))
@@ -77,7 +81,7 @@ export function Impact() {
   const lossPrevented = Math.round(foodLoss?.estimatedFinancialLossPrevented ?? 0)
   const co2e = Math.round(foodLoss?.co2AvoidedKg ?? 0)
   const totalInvKg = inventory.reduce((s, b) => s + b.qty, 0)
-  const atRisk = trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').length
+  const atRisk = new Set([...(foodLoss?.activeRiskIds ?? []), ...trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').map(t => t.id)]).size
 
   const panelStyle: React.CSSProperties = {
     background: 'var(--color-surface)',
@@ -96,8 +100,8 @@ export function Impact() {
       <div style={{ flex: 1, overflowY: 'auto', padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {/* KPI row */}
-        <div ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>
-          <KpiCard label="Food saved"       value={totalSavedKg} unit="kg"  valueColor="var(--color-risk-low)"  sub="cumulative" />
+        <div className="impact-metrics" ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>
+          <KpiCard label="Food saved"       value={totalSavedKg} unit="kg"  valueColor="var(--color-risk-low)"  sub={foodLoss?.activeRiskIds ? "Demo ledger" : "cumulative"} />
           <KpiCard label="Loss prevented"   value={lossPrevented} unit="QAR"      valueColor="var(--color-risk-low)"  sub="financial" />
           <KpiCard label="CO₂e avoided"     value={co2e}          unit="kg"  sub="~2.5× food saved" />
           <KpiCard label="Total inventory"  value={totalInvKg}     unit="kg"  sub={`${inventory.length} batches`} />
@@ -107,7 +111,7 @@ export function Impact() {
         <FoodLossChart />
 
         {/* Two-column: Inventory | History */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,0.85fr)', gap: 10, minHeight: 245, flex: 1 }}>
+        <div className="impact-tables" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,0.85fr)', gap: 10, minHeight: 245, flex: 1 }}>
 
           {/* Inventory */}
           <div style={panelStyle}>

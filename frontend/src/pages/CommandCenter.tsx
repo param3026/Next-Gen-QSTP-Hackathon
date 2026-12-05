@@ -163,13 +163,13 @@ export function CommandCenter() {
   const { data: foodLoss } = useFoodLossAnalytics()
   const { connected, lastEventTime } = useWebSocket()
 
-  const atRisk       = trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').length
+  const atRisk       = new Set([...(foodLoss?.activeRiskIds ?? []), ...trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').map(t => t.id)]).size
   const openCount    = incidents.filter(i => i.status === 'OPEN').length
   const fleetTrucks  = trucks.filter(t => t.vehicleType !== 'vessel')
   const fleetVessels = trucks.filter(t => t.vehicleType === 'vessel')
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--color-base)' }}>
+    <div className="ops-dashboard" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--color-base)' }}>
 
       {/* Header */}
       <PageHeader
@@ -185,7 +185,7 @@ export function CommandCenter() {
       </PageHeader>
 
       {/* KPI strip */}
-      <div ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, padding: '10px 16px 0' }}>
+      <div className="ops-metrics" ref={cards} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, padding: '10px 16px 0' }}>
         <KpiCard
           label="Fleet active"
           value={`${fleetTrucks.length}T · ${fleetVessels.length}V`}
@@ -199,20 +199,20 @@ export function CommandCenter() {
         />
         <KpiCard
           label="Food saved"
-          value={foodLoss ? Math.round(foodLoss.savedKg) : 2400}
+          value={foodLoss ? Math.round(foodLoss.savedKg) : '—'}
           unit="kg"
           status={foodLoss ? 'ok' : 'neutral'}
         />
         <KpiCard
           label="Loss prevented"
-          value={Math.round(foodLoss?.estimatedFinancialLossPrevented ?? 97000)}
+          value={foodLoss ? Math.round(foodLoss.estimatedFinancialLossPrevented) : '—'}
           unit="QAR"
           status={foodLoss ? 'ok' : 'neutral'}
         />
       </div>
 
       {/* Main grid */}
-      <div style={{
+      <div className="ops-columns" style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0,62fr) minmax(0,38fr)',
         gap: 8,

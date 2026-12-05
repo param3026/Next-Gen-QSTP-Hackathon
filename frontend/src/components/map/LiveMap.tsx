@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { FeatureCollection } from 'geojson'
 import { apiClient } from '../../api/client'
 import { GeoJSON, MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { useReduceMotion } from '../../hooks/useDashboardMotion'
 import type { TruckSummary } from '../../types'
@@ -170,7 +170,7 @@ function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckCl
     }
     const cursor = { lat: point.lat, lng: point.lng }
     const movement = animate(cursor, {
-      lat: truck.latitude, lng: truck.longitude, duration: 2200, ease: 'linear',
+      lat: truck.latitude, lng: truck.longitude, duration: 3000, ease: 'linear',
       onUpdate: () => pin.setLatLng([cursor.lat, cursor.lng]),
     })
     return () => { movement.cancel() }
@@ -219,29 +219,8 @@ function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckCl
   )
 }
 
-export function LiveMap({ trucks, onTruckClick }: Props) {
-  const { data: routes } = useQuery({
-    queryKey: ['mapRoutes'], staleTime: Infinity,
-    queryFn: async () => (await apiClient.get<FeatureCollection>('/api/routes/geojson')).data,
-  })
-  const [viewport] = useState(() => {
-    const positions: L.LatLngTuple[] = trucks.flatMap(t =>
-      t.latitude != null && t.longitude != null ? [[t.latitude, t.longitude]] : [])
-    return positions.length
-      ? { bounds: L.latLngBounds(positions), boundsOptions: { padding: L.point(80, 80), maxZoom: 13 } }
-      : { center: MAP_CENTER, zoom: MAP_ZOOM }
-  })
-  return (
-    <MapContainer {...viewport} className="h-full w-full" zoomControl={false}>
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
-        maxZoom={19}
-        keepBuffer={4}
-        updateWhenZooming={false}
-      />
-
-      {routes && <GeoJSON data={routes} interactive={false} style={{ color: '#087f89', weight: 3, opacity: 0.72, dashArray: '7 5' }} />}
+const MapLocations = memo(function MapLocations() {
+  return <>
       {/* ── Ports ───────────────────────────────────────────── */}
       {PORTS.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lon]} icon={createPortIcon()}>
@@ -295,6 +274,33 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
         <Marker key={`${s.id}-label`} position={[s.lat - 0.002, s.lon]} icon={createLabelIcon(s.name.split(' ')[0], PLACE_COLORS.store)} interactive={false} />
       ))}
 
+  </>
+})
+
+export function LiveMap({ trucks, onTruckClick }: Props) {
+  const { data: routes } = useQuery({
+    queryKey: ['mapRoutes'], staleTime: Infinity,
+    queryFn: async () => (await apiClient.get<FeatureCollection>('/api/routes/geojson')).data,
+  })
+  const [viewport] = useState(() => {
+    const positions: L.LatLngTuple[] = trucks.flatMap(t =>
+      t.latitude != null && t.longitude != null ? [[t.latitude, t.longitude]] : [])
+    return positions.length
+      ? { bounds: L.latLngBounds(positions), boundsOptions: { padding: L.point(80, 80), maxZoom: 13 } }
+      : { center: MAP_CENTER, zoom: MAP_ZOOM }
+  })
+  return (
+    <MapContainer {...viewport} className="h-full w-full" zoomControl={false}>
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        maxZoom={19}
+        keepBuffer={4}
+        updateWhenZooming={false}
+      />
+
+      {routes && <GeoJSON data={routes} interactive={false} style={{ color: '#087f89', weight: 3, opacity: 0.72, dashArray: '7 5' }} />}
+      <MapLocations />
       {/* ── Trucks — only render markers once GPS is known ────── */}
       {trucks.filter((t) => t.latitude != null && t.longitude != null).map((truck) => (
         <VehicleMarker key={truck.id} truck={truck} onTruckClick={onTruckClick} />

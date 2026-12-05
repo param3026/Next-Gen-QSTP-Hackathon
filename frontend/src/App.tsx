@@ -23,11 +23,11 @@ import PageGrid from './components/layout/PageGrid'
 import { PageHeader } from './components/layout/PageHeader'
 import { Sidebar } from './components/layout/Sidebar'
 import './hooks/useTheme'
-import { CommandCenter } from './pages/CommandCenter'
-import { Disruptions } from './pages/Disruptions'
-import { Fleet } from './pages/Fleet'
-import { Impact } from './pages/Impact'
-import { TruckDetail } from './pages/TruckDetail'
+const CommandCenter = lazy(() => import('./pages/CommandCenter').then(m => ({ default: m.CommandCenter })))
+const Disruptions = lazy(() => import('./pages/Disruptions').then(m => ({ default: m.Disruptions })))
+const Fleet = lazy(() => import('./pages/Fleet').then(m => ({ default: m.Fleet })))
+const Impact = lazy(() => import('./pages/Impact').then(m => ({ default: m.Impact })))
+const TruckDetail = lazy(() => import('./pages/TruckDetail').then(m => ({ default: m.TruckDetail })))
 
 // Landing page is heavy (Three.js NetworkScene, video backgrounds) — lazy-load
 // it so the initial dashboard bundle stays small.
@@ -88,6 +88,7 @@ function AppShell() {
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--color-base)', color: 'var(--color-text-primary)' }}>
       <Sidebar />
       <main style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <Suspense fallback={<p role="status">Loading dashboard…</p>}>
         <Routes>
           <Route path="/ops"          element={<CommandCenter />} />
           <Route path="/disruptions"  element={<Disruptions />} />
@@ -96,6 +97,7 @@ function AppShell() {
           <Route path="/impact"       element={<Impact />} />
           {isDev && <Route path="/styleguide" element={<IntelligencePage title="Style Guide"><StyleGuideScreen /></IntelligencePage>} />}
         </Routes>
+        </Suspense>
       </main>
     </div>
   )

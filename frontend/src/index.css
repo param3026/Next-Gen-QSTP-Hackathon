@@ -427,3 +427,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
   .vehicle-detail-body > div:first-child > div { flex-shrink: 0; }
   .vehicle-charts { margin-top: 10px; grid-template-rows: repeat(3, 220px) !important; }
 }
+
+@media (max-width: 700px) {
+  .ops-dashboard { overflow-y: auto !important; }
+  .ops-metrics, .impact-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ops-columns, .impact-tables { display: flex !important; flex-direction: column; flex: none !important; }
+  .ops-columns > :first-child { height: 400px; }
+  .ops-columns > :last-child { min-height: 460px !important; }
+  .impact-tables > div { min-height: 240px; overflow-x: auto !important; }
+}

@@ -116,6 +116,7 @@ export type SimulationScenario =
   | 'DOOR_LEFT_OPEN'
   | 'REFRIGERATION_FAILURE'
   | 'TRAFFIC_DELAY'
+  | 'G_FORCE_EVENT'
   | 'COMBINED_FAILURE'
 
 export interface DashboardStats {

@@ -155,14 +155,14 @@ export async function fetchEvaluateOptimization(req: OptimizationEvaluateRequest
 export async function fetchFoodLossAnalytics(): Promise<FoodLossAnalytics> {
   const dto = USE_MOCKS
     ? await mock.getFoodLossAnalytics()
-    : (await apiClient.get<FoodLossAnalyticsDto>(endpoints.foodLossAnalytics)).data
+    : (await apiClient.get<FoodLossAnalyticsDto>(endpoints.foodLossAnalytics, { params: { demo: true } })).data
   return adaptFoodLossAnalytics(dto)
 }
 
 export async function fetchFoodLossSeries(): Promise<FoodLossSeries> {
   const dto = USE_MOCKS
     ? await mock.getFoodLossSeries()
-    : (await apiClient.get<FoodLossSeriesDto>(endpoints.foodLossSeries)).data
+    : (await apiClient.get<FoodLossSeriesDto>(endpoints.foodLossSeries, { params: { demo: true } })).data
   return adaptFoodLossSeries(dto)
 }
 

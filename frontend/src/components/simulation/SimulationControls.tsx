@@ -3,6 +3,7 @@ import { startSimulation, stopSimulation, triggerScenario } from '../../api/simu
 import type { SimulationScenario, TruckSummary } from '../../types'
 
 const SCENARIOS: { value: SimulationScenario; label: string }[] = [
+  { value: 'G_FORCE_EVENT', label: 'Handling Shock' },
   { value: 'NORMAL', label: 'Normal Operation' },
   { value: 'TEMPERATURE_EXCURSION', label: 'Temperature Excursion' },
   { value: 'DOOR_LEFT_OPEN', label: 'Door Left Open' },
@@ -31,7 +32,7 @@ export function SimulationControls({ trucks }: Props) {
       await triggerScenario(selectedTruck, selectedScenario)
       setStatus(`Scenario triggered on ${selectedTruck}`)
     } catch {
-      setStatus('Backend offline — scenario logged locally')
+      setStatus('Could not start the scenario')
     } finally {
       setLoading(false)
     }
@@ -40,8 +41,8 @@ export function SimulationControls({ trucks }: Props) {
   async function handleStart() {
     setLoading(true)
     try {
-      await startSimulation(selectedTruck)
-      setStatus(`Simulation started on ${selectedTruck}`)
+      await startSimulation(selectedTruck, selectedScenario)
+      setStatus(`${selectedScenario.replaceAll('_', ' ')} started on ${selectedTruck}`)
     } catch {
       setStatus('Backend offline')
     } finally {
@@ -91,7 +92,7 @@ export function SimulationControls({ trucks }: Props) {
 
           <button
             onClick={handleTrigger}
-            disabled={loading}
+            disabled={loading || !selectedTruck}
             className="px-3 py-1.5 bg-risk-critical text-on-accent rounded-sm text-[12px] font-medium tracking-[0.04em] hover:bg-risk-critical/85 transition-colors disabled:opacity-50"
           >
             TRIGGER
@@ -101,14 +102,14 @@ export function SimulationControls({ trucks }: Props) {
         <div className="flex gap-2">
           <button
             onClick={handleStart}
-            disabled={loading}
+            disabled={loading || !selectedTruck}
             className="px-3 py-1.5 bg-primary text-on-accent rounded-sm text-[12px] font-medium tracking-[0.04em] hover:bg-primary-dim transition-colors disabled:opacity-50"
           >
             START SIM
           </button>
           <button
             onClick={handleStop}
-            disabled={loading}
+            disabled={loading || !selectedTruck}
             className="px-3 py-1.5 bg-elevated border border-border text-text-primary rounded-sm text-[12px] font-medium tracking-[0.04em] hover:border-primary transition-colors disabled:opacity-50"
           >
             STOP SIM

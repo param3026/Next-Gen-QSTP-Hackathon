@@ -108,6 +108,8 @@ export interface OptimizationResult {
 
 export interface FoodLossAnalytics {
   period: string
+  activeRiskIds?: string[]
+  recoveredInventoryKg?: number
   transportedKg: number
   atRiskKg: number
   lostKg: number

@@ -10,7 +10,7 @@ export function FoodLossChart() {
   const points = data?.overTime ?? []
   return (
     <figure style={{ margin: 0, padding: '10px 14px', border: '1px solid var(--color-border)', borderRadius: 6, background: 'var(--color-surface)', flexShrink: 0 }}>
-      <figcaption style={{ fontSize: 12, marginBottom: 6 }}>Food loss · kg per day</figcaption>
+      <figcaption style={{ fontSize: 12, marginBottom: 6 }}>Food loss · kg per day <span style={{color:'var(--color-text-secondary)'}}> · estimated and projected</span></figcaption>
       {points.length ? <ResponsiveContainer width="100%" height={116}>
         <AreaChart data={points} margin={{ left: 0, right: 14, top: 5, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--color-border)" />

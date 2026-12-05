@@ -10,7 +10,7 @@ import math
 import os
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
-MAP_SPEED = 10.0  # positions animate this much faster than shelf life, for the demo
+MAP_SPEED = 1.0  # positions animate this much faster than shelf life, for the demo
 
 
 def _rows(name):
