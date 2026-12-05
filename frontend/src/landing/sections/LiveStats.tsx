@@ -34,11 +34,11 @@ export default function LiveStats() {
     <section aria-label="Live figures from the command center" className="border-y border-border/50 bg-[#091419]">
       <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
         <Reveal className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">
+          <p className="flex items-center gap-2 font-sans text-xs font-medium tracking-[0.14em] text-primary uppercase">
             <span aria-hidden className="pulse-dot size-2 rounded-full bg-risk-critical" />
             Live from the command center
           </p>
-          <p className="font-mono text-xs text-text-secondary">
+          <p className="font-sans text-xs text-text-secondary">
             Test fleet · updated {updatedAt?.toLocaleTimeString()} ·{' '}
             <a href={APP_URL} className="text-primary hover:underline">
               open dashboard →
@@ -52,7 +52,7 @@ export default function LiveStats() {
                 <p className="text-xs text-text-secondary">{s.label}</p>
                 <ProvenanceTag tag={s.tag} />
               </div>
-              <p className="mt-3 font-mono text-2xl font-medium tracking-tight text-white sm:text-3xl">
+              <p className="mt-3 font-sans text-2xl font-medium tracking-tight text-white sm:text-3xl">
                 <CountUp value={s.value} />
               </p>
             </Reveal>

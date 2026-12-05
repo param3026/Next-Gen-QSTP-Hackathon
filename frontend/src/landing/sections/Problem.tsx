@@ -14,7 +14,7 @@ export default function Problem() {
           <Reveal key={s.label} delay={i * 100} from={(['left', 'below', 'right'] as const)[i % 3]}>
             <div className="lift h-full rounded-md border border-border/70 bg-surface p-6">
               <div className="flex items-start justify-between gap-3">
-                <p className="font-mono text-4xl font-medium tracking-tight text-white sm:text-5xl">
+                <p className="font-sans text-4xl font-medium tracking-tight text-white sm:text-5xl">
                   <CountUp value={s.value} />
                 </p>
                 <ProvenanceTag tag="CITED" />
@@ -27,7 +27,7 @@ export default function Problem() {
 
       <Reveal className="mt-6 flex flex-col gap-2 text-sm text-text-secondary sm:flex-row sm:items-center sm:justify-between">
         <p>{problem.target}</p>
-        <p className="font-mono text-xs">Source: {problem.source}</p>
+        <p className="font-sans text-xs">Source: {problem.source}</p>
       </Reveal>
     </section>
   )

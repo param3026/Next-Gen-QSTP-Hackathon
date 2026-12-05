@@ -125,8 +125,12 @@ html[data-page="landing"] #root h5 {
 }
 
 .hero-qatar-map {
+  flex: 1;
+  display: flex;
+  align-items: center;
   width: 100%;
   margin: 0;
+  overflow: hidden;
   text-align: center;
   text-shadow: none;
 }
@@ -134,41 +138,40 @@ html[data-page="landing"] #root h5 {
 .hero-qatar-map img {
   display: block;
   width: min(100%, 17.5rem);
-  max-height: min(54vh, 24rem);
+  max-height: min(50vh, 22rem);
   margin: 0 auto;
   object-fit: contain;
-  overflow: visible;
 }
 
 .hero-map-dashboard {
   display: inline-flex;
-  min-height: 2.65rem;
+  width: 100%;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  align-self: center;
-  margin: auto auto 0;
-  padding: 0.65rem 1rem;
-  border: 1px solid rgba(222, 243, 241, 0.48);
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 0.7rem 1.25rem;
+  border: 1.5px solid var(--color-primary);
   border-radius: 5px;
-  background: rgba(8, 20, 24, 0.52);
-  color: #f5fbfa;
+  background: transparent;
+  color: var(--color-primary);
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, transform 180ms ease;
 }
 
 .hero-map-dashboard:hover,
 .hero-map-dashboard:focus-visible {
-  border-color: var(--color-primary);
-  background: rgba(8, 27, 31, 0.9);
+  background: rgba(47, 228, 202, 0.12);
   transform: translateY(-2px);
 }
 
 .hero-map-dashboard:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 

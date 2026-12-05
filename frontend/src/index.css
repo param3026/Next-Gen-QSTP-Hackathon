@@ -9,23 +9,10 @@
    * Status colors are universal (green/amber/red) and not brand-derived.
    */
 
-<<<<<<< Updated upstream
-  /* Status risk colors — light mode (high contrast on white) */
-  --color-risk-low: #059669;
-  --color-risk-medium: #D97706;
-  --color-risk-high: #EA580C;
-  --color-risk-critical: #DC2626;
-
-  /* Light mode surfaces */
-  --color-base: #F0FAFA;
-  --color-surface: #FFFFFF;
-  --color-elevated: #E3F5F7;
-=======
   /* Soft mineral light mode: readable, but never pure white. */
   --color-base: #E8EEEB;
   --color-surface: #F2F5F2;
   --color-elevated: #DEE7E3;
->>>>>>> Stashed changes
 
   /* Navigation — muted sage surfaces with restrained teal accents */
   --color-sidebar: #E3EAE7;
@@ -447,21 +434,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
   from { width: 0 !important; }
 }
 
-<<<<<<< Updated upstream
-@media (max-width: 820px) {
-  .vehicle-detail-body { display: block !important; overflow: auto !important; }
-  .vehicle-detail-body > div:first-child > div { flex-shrink: 0; }
-  .vehicle-charts { margin-top: 10px; grid-template-rows: repeat(3, 220px) !important; }
-}
-
-@media (max-width: 700px) {
-  .ops-dashboard { overflow-y: auto !important; }
-  .ops-metrics, .impact-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .ops-columns, .impact-tables { display: flex !important; flex-direction: column; flex: none !important; }
-  .ops-columns > :first-child { height: 400px; }
-  .ops-columns > :last-child { min-height: 460px !important; }
-  .impact-tables > div { min-height: 240px; overflow-x: auto !important; }
-=======
 /* ── HISN operations shell ───────────────────────────────────────────────── */
 .app-shell {
   display: flex;
@@ -762,5 +734,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
   .page-header h1 { font-size: 15px !important; }
   .sensor-row { grid-template-columns: minmax(60px, 0.8fr) minmax(36px, 0.6fr) 54px 60px; gap: 6px; padding: 9px 5px; }
   .simulation-form-row { grid-template-columns: 1fr; }
->>>>>>> Stashed changes
 }

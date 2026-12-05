@@ -4,22 +4,12 @@ import { startSimulation, stopSimulation, triggerScenario } from '../../api/simu
 import type { SimulationScenario, TruckSummary } from '../../types'
 
 const SCENARIOS: { value: SimulationScenario; label: string }[] = [
-<<<<<<< Updated upstream
-  { value: 'G_FORCE_EVENT', label: 'Handling Shock' },
-  { value: 'NORMAL', label: 'Normal Operation' },
-  { value: 'TEMPERATURE_EXCURSION', label: 'Temperature Excursion' },
-  { value: 'DOOR_LEFT_OPEN', label: 'Door Left Open' },
-  { value: 'REFRIGERATION_FAILURE', label: 'Refrigeration Failure' },
-  { value: 'TRAFFIC_DELAY', label: 'Traffic Delay' },
-  { value: 'COMBINED_FAILURE', label: 'Combined Failure' },
-=======
   { value: 'NORMAL', label: 'Normal operation' },
   { value: 'TEMPERATURE_EXCURSION', label: 'Temperature excursion' },
   { value: 'DOOR_LEFT_OPEN', label: 'Door left open' },
   { value: 'REFRIGERATION_FAILURE', label: 'Refrigeration failure' },
   { value: 'TRAFFIC_DELAY', label: 'Traffic delay' },
   { value: 'COMBINED_FAILURE', label: 'Combined failure' },
->>>>>>> Stashed changes
 ]
 
 interface Props {
@@ -51,17 +41,9 @@ export function SimulationControls({ trucks }: Props) {
     setStatus(null)
     try {
       await triggerScenario(selectedTruck, selectedScenario)
-<<<<<<< Updated upstream
-      setStatus(`Scenario triggered on ${selectedTruck}`)
-      queryClient.invalidateQueries({ queryKey: ['incidents'] })
-      queryClient.invalidateQueries({ queryKey: ['trucks'] })
-    } catch {
-      setStatus('Could not start the scenario')
-=======
       setStatus({ kind: 'success', message: `Scenario triggered on ${selectedTruck}.` })
     } catch (error) {
       setStatus({ kind: 'error', message: errorMessage(error, 'trigger the scenario') })
->>>>>>> Stashed changes
     } finally {
       setLoading(false)
     }
@@ -75,19 +57,10 @@ export function SimulationControls({ trucks }: Props) {
     setLoading(true)
     setStatus(null)
     try {
-<<<<<<< Updated upstream
-      await startSimulation(selectedTruck, selectedScenario)
-      setStatus(`${selectedScenario.replaceAll('_', ' ')} started on ${selectedTruck}`)
-      queryClient.invalidateQueries({ queryKey: ['incidents'] })
-      queryClient.invalidateQueries({ queryKey: ['trucks'] })
-    } catch {
-      setStatus('Backend offline')
-=======
       await startSimulation(selectedTruck)
       setStatus({ kind: 'success', message: `Simulation started on ${selectedTruck}.` })
     } catch (error) {
       setStatus({ kind: 'error', message: errorMessage(error, 'start the simulation') })
->>>>>>> Stashed changes
     } finally {
       setLoading(false)
     }
@@ -135,25 +108,6 @@ export function SimulationControls({ trucks }: Props) {
             </select>
           </label>
 
-<<<<<<< Updated upstream
-          <select
-            value={selectedScenario}
-            onChange={(e) => setSelectedScenario(e.target.value as SimulationScenario)}
-            className="bg-elevated border border-border rounded-sm text-[12px] text-text-primary px-2 py-1.5 focus:outline-none focus:border-primary flex-1 min-w-[180px]"
-          >
-            {SCENARIOS.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
-
-          <button
-            onClick={handleTrigger}
-            disabled={loading || !selectedTruck}
-            className="px-3 py-1.5 bg-risk-critical text-on-accent rounded-sm text-[12px] font-medium tracking-[0.04em] hover:bg-risk-critical/85 transition-colors disabled:opacity-50"
-          >
-            TRIGGER
-          </button>
-=======
           <label className="simulation-field">
             <span>Scenario</span>
             <select
@@ -167,35 +121,22 @@ export function SimulationControls({ trucks }: Props) {
               ))}
             </select>
           </label>
->>>>>>> Stashed changes
         </div>
 
         <div className="button-row">
           <button
-<<<<<<< Updated upstream
-            onClick={handleStart}
-            disabled={loading || !selectedTruck}
-            className="px-3 py-1.5 bg-primary text-on-accent rounded-sm text-[12px] font-medium tracking-[0.04em] hover:bg-primary-dim transition-colors disabled:opacity-50"
-=======
             type="button"
             onClick={handleTrigger}
             disabled={loading || !selectedTruck}
             className="app-button app-button-danger"
->>>>>>> Stashed changes
           >
             Trigger scenario
           </button>
           <button
-<<<<<<< Updated upstream
-            onClick={handleStop}
-            disabled={loading || !selectedTruck}
-            className="px-3 py-1.5 bg-elevated border border-border text-text-primary rounded-sm text-[12px] font-medium tracking-[0.04em] hover:border-primary transition-colors disabled:opacity-50"
-=======
             type="button"
             onClick={handleStart}
             disabled={loading || !selectedTruck}
             className="app-button app-button-primary"
->>>>>>> Stashed changes
           >
             Start simulation
           </button>

@@ -303,9 +303,6 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
       <MapLocations />
       {/* ── Trucks — only render markers once GPS is known ────── */}
       {trucks.filter((t) => t.latitude != null && t.longitude != null).map((truck) => (
-<<<<<<< Updated upstream
-        <VehicleMarker key={truck.id} truck={truck} onTruckClick={onTruckClick} />
-=======
         <Marker
           key={truck.id}
           position={[truck.latitude!, truck.longitude!]}
@@ -337,7 +334,6 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
             </div>
           </Popup>
         </Marker>
->>>>>>> Stashed changes
       ))}
     </MapContainer>
   )

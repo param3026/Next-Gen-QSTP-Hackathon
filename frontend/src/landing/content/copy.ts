@@ -19,10 +19,10 @@ export const nav = [
 ]
 
 export const hero = {
-  eyebrow: 'Gulf Food Resilience Platform · منصة صمود الغذاء الخليجي',
-  title: 'When the cold breaks, HISN responds.',
+  eyebrow: 'HISN · Gulf Food Resilience Platform',
+  title: 'Food protected, future perfected.',
   body:
-    'HISN monitors every cold-chain link in real time — from Hamad Port to the last refrigerated truck — measuring exactly how much safe life a failure has cost, then choosing the response that saves the most food.',
+    'HISN watches every cold-chain link in real time — from Hamad Port to the last refrigerated truck — measuring heat exposure, predicting risk, and choosing the response that saves the most food.',
   primaryCta: 'See it in action',
   secondaryCta: 'Open HISN Dashboard',
 }
@@ -39,7 +39,7 @@ export const problem = {
   ],
   source: 'FAO / UNEP, 2024',
   target:
-    "Qatar's National Food Security Strategy 2030 targets −50% food waste and −30% food loss. HISN حصن serves UN SDG 12.3 (halve food waste, cut supply-chain loss), SDG 2 (zero hunger) and SDG 13 (climate action).",
+    "Qatar's National Food Security Strategy 2030 targets −50% food waste and −30% food loss. HISN serves UN SDG 12.3 (halve food waste, cut supply-chain loss), SDG 2 (zero hunger) and SDG 13 (climate action).",
 }
 
 // The pinned, scroll-driven film. `video` names a clip in src/assets/media/;

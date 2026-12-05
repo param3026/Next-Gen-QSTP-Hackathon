@@ -7,7 +7,7 @@ PYTHON ?= $(shell [ -x .venv/bin/python ] && echo .venv/bin/python || echo pytho
 help:   ## show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  \033[1m%-16s\033[0m %s\n", $$1, $$2}'
 
-demo:   ## start the whole pipeline (broker, db, redis, laya, backend, simulator, frontend, landing)
+demo:   ## start the whole pipeline (broker, db, redis, laya, backend, simulator, frontend)
 	$(COMPOSE) up -d --build
 	@echo "App        http://localhost:5173"
 	@echo "Landing    http://localhost:5174"
@@ -99,10 +99,4 @@ dev-web:      ## run the frontend dev server on the host (needs the backend on :
 dev-nobroker: ## the whole pipeline on one host, no broker/db/docker
 	$(PYTHON) scripts/dev_no_broker.py
 
-dev-landing:  ## run the static landing page on :5174 (no backend needed)
-	cd landing && npm install && npm run dev
-
-build-landing: ## build the landing page into landing/dist
-	cd landing && npm install && npm run build
-
-.PHONY: help demo stop nuke status clean logs sim-logs laya-pull laya-logs opendecider-serve opendecider-serve-ollama opendecider-stage2 build-legacy control watch present present-check reset scenario predict test dev-backend dev-sim dev-sim-dry dev-web dev-nobroker dev-landing build-landing
+.PHONY: help demo stop nuke status clean logs sim-logs laya-pull laya-logs opendecider-serve opendecider-serve-ollama opendecider-stage2 build-legacy control watch present present-check reset scenario predict test dev-backend dev-sim dev-sim-dry dev-web dev-nobroker

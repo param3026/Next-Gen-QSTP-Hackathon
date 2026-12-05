@@ -19,7 +19,7 @@ export default function Pipeline() {
                 style={{ '--i': i } as CSSProperties}
               />
               <Reveal delay={i * 80} from={(['left', 'below', 'right'] as const)[i % 3]} className="h-full p-6 sm:p-7">
-                <p className="font-mono text-xs text-primary">{String(i + 1).padStart(2, '0')}</p>
+                <p className="font-sans text-xs text-primary">{String(i + 1).padStart(2, '0')}</p>
                 <h3 className="mt-3 text-lg font-semibold text-white transition-transform duration-300 group-hover:translate-x-1">
                   {step.name} <span className="font-normal text-text-secondary">{step.verb}</span>
                 </h3>

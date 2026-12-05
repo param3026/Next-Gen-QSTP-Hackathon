@@ -99,17 +99,11 @@ function AppShell() {
   }
 
   return (
-<<<<<<< Updated upstream
     <WebSocketProvider>
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--color-base)', color: 'var(--color-text-primary)' }}>
       <Sidebar />
       <main style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <Suspense fallback={<p role="status">Loading dashboard…</p>}>
-=======
-    <div className="app-shell">
-      <Sidebar />
-      <main className="app-main">
->>>>>>> Stashed changes
         <Routes>
           <Route path="/ops"          element={<CommandCenter />} />
           <Route path="/disruptions"  element={<Disruptions />} />

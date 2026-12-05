@@ -20,7 +20,7 @@ export default function SectionHeader({
   return (
     <div className="max-w-3xl">
       <Reveal from={from}>
-        <p className="mb-3 font-mono text-xs font-medium tracking-[0.14em] text-primary uppercase">{eyebrow}</p>
+        <p className="mb-3 font-sans text-xs font-medium tracking-[0.14em] text-primary uppercase">{eyebrow}</p>
       </Reveal>
       <h2
         ref={ref}
