@@ -7,9 +7,9 @@ export type Theme = 'dark' | 'light'
 function readStoredTheme(): Theme {
   try {
     const stored = localStorage.getItem('theme')
-    return stored === 'light' ? 'light' : 'dark'
+    return stored === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 

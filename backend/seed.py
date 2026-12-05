@@ -133,28 +133,75 @@ def seed() -> None:
                         updated_at=opened + dt.timedelta(minutes=int(row["duration_minutes"])),
                     ))
 
-        # Seed a default GPS position for vessels (Hamad Port) so they
-        # appear on the map immediately without needing live telemetry.
+        # Seed a 2-hour telemetry history for vessels so charts show data.
         # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.
+        import random
         from sqlalchemy import text
-        # Vessels anchored in the Persian Gulf, east of Hamad Port (in the water).
-        for truck_id, (lat, lon, temp) in VESSEL_POSITIONS.items():
+        rng = random.Random(42)
+        now = dt.datetime.now(dt.timezone.utc)
+        for truck_id, (lat, lon, base_temp) in VESSEL_POSITIONS.items():
             dev_id = f"VESSEL-{truck_id}"
-            ts_str = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-            # Always update vessel position (DELETE + INSERT so position stays in the sea).
             session.execute(text(
                 "DELETE FROM sensor_readings WHERE truck_id = :tid AND src = 'seed'"
             ), {"tid": truck_id})
-            session.execute(text("""
-                INSERT INTO sensor_readings
-                  (device_id, truck_id, ts, temperature_c, humidity_pct,
-                   latitude, longitude, speed_kmh, g_force, door_open,
-                   refrigeration_on, valid, src)
-                VALUES (:did, :tid, :ts, :temp, 85.0,
-                        :lat, :lon, 0.0, 0.0, FALSE,
-                        TRUE, TRUE, 'seed')
-            """), {"did": dev_id, "tid": truck_id, "ts": ts_str,
-                   "temp": temp, "lat": lat, "lon": lon})
+            for i in range(24):
+                ts = now - dt.timedelta(minutes=5 * (23 - i))
+                temp = round(base_temp + rng.uniform(-0.3, 0.3), 1)
+                hum = round(85.0 + rng.uniform(-2, 2), 1)
+                drift_lat = lat + rng.uniform(-0.001, 0.001)
+                drift_lon = lon + rng.uniform(-0.001, 0.001)
+                session.execute(text("""
+                    INSERT INTO sensor_readings
+                      (device_id, truck_id, ts, temperature_c, humidity_pct,
+                       latitude, longitude, speed_kmh, g_force, door_open,
+                       refrigeration_on, valid, src)
+                    VALUES (:did, :tid, :ts, :temp, :hum,
+                            :lat, :lon, 0.0, 0.0, FALSE,
+                            TRUE, TRUE, 'seed')
+                """), {"did": dev_id, "tid": truck_id,
+                       "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
+                       "temp": temp, "hum": hum,
+                       "lat": round(drift_lat, 6), "lon": round(drift_lon, 6)})
+
+        # Seed a 2-hour telemetry history for trucks so charts show data on first load.
+        TRUCK_SEEDS = {
+            "T101": {"dev": "TRUCK-T101", "temp": 2.5, "hum": 78.0, "speed": 45.0,
+                     "waypoints": [(25.236, 51.472), (25.35, 51.48), (25.50, 51.47), (25.68, 51.50)]},
+            "T102": {"dev": "TRUCK-T102", "temp": 3.2, "hum": 74.0, "speed": 38.0,
+                     "waypoints": [(25.007, 51.607), (25.10, 51.58), (25.20, 51.52), (25.236, 51.472)]},
+            "T103": {"dev": "TRUCK-T103", "temp": 2.8, "hum": 80.0, "speed": 42.0,
+                     "waypoints": [(25.236, 51.472), (25.25, 51.53), (25.20, 51.58), (25.17, 51.60)]},
+            "T104": {"dev": "TRUCK-T104", "temp": 3.0, "hum": 76.0, "speed": 50.0,
+                     "waypoints": [(25.236, 51.472), (25.30, 51.51), (25.37, 51.50), (25.43, 51.49)]},
+        }
+        for truck_id, cfg in TRUCK_SEEDS.items():
+            session.execute(text(
+                "DELETE FROM sensor_readings WHERE truck_id = :tid AND src = 'seed'"
+            ), {"tid": truck_id})
+            wps = cfg["waypoints"]
+            for i in range(24):
+                ts = now - dt.timedelta(minutes=5 * (23 - i))
+                frac = i / 23.0
+                wp_idx = min(int(frac * (len(wps) - 1)), len(wps) - 2)
+                wp_frac = frac * (len(wps) - 1) - wp_idx
+                lat = round(wps[wp_idx][0] + (wps[wp_idx + 1][0] - wps[wp_idx][0]) * wp_frac, 6)
+                lon = round(wps[wp_idx][1] + (wps[wp_idx + 1][1] - wps[wp_idx][1]) * wp_frac, 6)
+                temp = round(cfg["temp"] + rng.uniform(-0.4, 0.4), 1)
+                hum = round(cfg["hum"] + rng.uniform(-2, 2), 1)
+                spd = round(cfg["speed"] + rng.uniform(-5, 5), 1)
+                session.execute(text("""
+                    INSERT INTO sensor_readings
+                      (device_id, truck_id, ts, temperature_c, humidity_pct,
+                       latitude, longitude, speed_kmh, g_force, door_open,
+                       refrigeration_on, valid, src)
+                    VALUES (:did, :tid, :ts, :temp, :hum,
+                            :lat, :lon, :spd, :gf, FALSE,
+                            TRUE, TRUE, 'seed')
+                """), {"did": cfg["dev"], "tid": truck_id,
+                       "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
+                       "temp": temp, "hum": hum,
+                       "lat": lat, "lon": lon, "spd": spd,
+                       "gf": round(rng.uniform(0.1, 0.3), 2)})
 
         for r in _rows("inventory.csv"):
             session.merge(Inventory(
