@@ -133,24 +133,26 @@ def seed() -> None:
                         updated_at=opened + dt.timedelta(minutes=int(row["duration_minutes"])),
                     ))
 
-        # Seed a 2-hour telemetry history for vessels so charts show data.
+        # Seed a 2-hour telemetry history for all vehicles so charts show data.
         # Raw SQL avoids SQLAlchemy 2.x composite-PK / DateTime sentinel issues on SQLite.
+        # Uses fixed timestamps (epoch-based) to avoid PK collisions with live simulator data.
         import random
         from sqlalchemy import text
         rng = random.Random(42)
-        now = dt.datetime.now(dt.timezone.utc)
+        seed_base = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+        is_pg = "postgresql" in str(session.bind.url) if session.bind else False
         for truck_id, (lat, lon, base_temp) in VESSEL_POSITIONS.items():
             dev_id = f"VESSEL-{truck_id}"
             session.execute(text(
                 "DELETE FROM sensor_readings WHERE truck_id = :tid AND src = 'seed'"
             ), {"tid": truck_id})
             for i in range(24):
-                ts = now - dt.timedelta(minutes=5 * (23 - i))
+                ts = seed_base + dt.timedelta(minutes=5 * i)
                 temp = round(base_temp + rng.uniform(-0.3, 0.3), 1)
                 hum = round(85.0 + rng.uniform(-2, 2), 1)
                 drift_lat = lat + rng.uniform(-0.001, 0.001)
                 drift_lon = lon + rng.uniform(-0.001, 0.001)
-                session.execute(text("""
+                q = """
                     INSERT INTO sensor_readings
                       (device_id, truck_id, ts, temperature_c, humidity_pct,
                        latitude, longitude, speed_kmh, g_force, door_open,
@@ -158,12 +160,14 @@ def seed() -> None:
                     VALUES (:did, :tid, :ts, :temp, :hum,
                             :lat, :lon, 0.0, 0.0, FALSE,
                             TRUE, TRUE, 'seed')
-                """), {"did": dev_id, "tid": truck_id,
+                """
+                if is_pg:
+                    q += " ON CONFLICT DO NOTHING"
+                session.execute(text(q), {"did": dev_id, "tid": truck_id,
                        "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
                        "temp": temp, "hum": hum,
                        "lat": round(drift_lat, 6), "lon": round(drift_lon, 6)})
 
-        # Seed a 2-hour telemetry history for trucks so charts show data on first load.
         TRUCK_SEEDS = {
             "T101": {"dev": "TRUCK-T101", "temp": 2.5, "hum": 78.0, "speed": 45.0,
                      "waypoints": [(25.236, 51.472), (25.35, 51.48), (25.50, 51.47), (25.68, 51.50)]},
@@ -180,7 +184,7 @@ def seed() -> None:
             ), {"tid": truck_id})
             wps = cfg["waypoints"]
             for i in range(24):
-                ts = now - dt.timedelta(minutes=5 * (23 - i))
+                ts = seed_base + dt.timedelta(minutes=5 * i)
                 frac = i / 23.0
                 wp_idx = min(int(frac * (len(wps) - 1)), len(wps) - 2)
                 wp_frac = frac * (len(wps) - 1) - wp_idx
@@ -189,7 +193,7 @@ def seed() -> None:
                 temp = round(cfg["temp"] + rng.uniform(-0.4, 0.4), 1)
                 hum = round(cfg["hum"] + rng.uniform(-2, 2), 1)
                 spd = round(cfg["speed"] + rng.uniform(-5, 5), 1)
-                session.execute(text("""
+                q = """
                     INSERT INTO sensor_readings
                       (device_id, truck_id, ts, temperature_c, humidity_pct,
                        latitude, longitude, speed_kmh, g_force, door_open,
@@ -197,7 +201,10 @@ def seed() -> None:
                     VALUES (:did, :tid, :ts, :temp, :hum,
                             :lat, :lon, :spd, :gf, FALSE,
                             TRUE, TRUE, 'seed')
-                """), {"did": cfg["dev"], "tid": truck_id,
+                """
+                if is_pg:
+                    q += " ON CONFLICT DO NOTHING"
+                session.execute(text(q), {"did": cfg["dev"], "tid": truck_id,
                        "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
                        "temp": temp, "hum": hum,
                        "lat": lat, "lon": lon, "spd": spd,
