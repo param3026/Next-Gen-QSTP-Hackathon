@@ -251,6 +251,13 @@ non-autoregressive decision engine: it answers typed questions (`choice` /
 backend asks it for a `condition`, a `recommended_action`, an `urgency`, and a
 `needs_human_review` signal, and exposes the result at `GET /api/system1/{truckId}`.
 
+The Laya container is optional and is not started by default. To enable it on a
+machine with enough memory, run:
+
+```bash
+CC_LAYA_ENABLED=true docker compose --profile laya up -d --build
+```
+
 Download its checkpoints once, before the demo (needs Docker running):
 
 ```bash

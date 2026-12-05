@@ -6,6 +6,7 @@ name: coldchain
 services:
   mosquitto:
     image: eclipse-mosquitto:2
+    restart: unless-stopped
     ports: ["1883:1883"]
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
@@ -17,6 +18,7 @@ services:
 
   timescaledb:
     image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${PGUSER:-coldchain}
       POSTGRES_PASSWORD: ${PGPASSWORD:-coldchain}
@@ -35,6 +37,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports: ["6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -43,6 +46,7 @@ services:
       retries: 10
 
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -66,7 +70,7 @@ services:
       CC_LLM_MAX_TOKENS: "${CC_LLM_MAX_TOKENS:-512}"
       CC_LLM_PROBABILITY_BAND: "${CC_LLM_PROBABILITY_BAND:-0.35}"
       # Laya (local System 1 decision engine) — optional, corroborates only
-      CC_LAYA_ENABLED: "${CC_LAYA_ENABLED:-true}"
+      CC_LAYA_ENABLED: "${CC_LAYA_ENABLED:-false}"
       CC_LAYA_URL: "http://laya:8000"
       CC_LAYA_MODEL: "${CC_LAYA_MODEL:-router}"
       # API key — used for OpenRouter; set to any non-empty string for local LAYLA
@@ -75,9 +79,9 @@ services:
       mosquitto: {condition: service_started}
       timescaledb: {condition: service_healthy}
       redis: {condition: service_healthy}
-      laya: {condition: service_started}
 
   simulator:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -89,6 +93,8 @@ services:
       mosquitto: {condition: service_started}
 
   laya:
+    profiles: ["laya"]
+    restart: unless-stopped
     build:
       context: ./laya
       dockerfile: Dockerfile
@@ -115,6 +121,7 @@ services:
       start_period: 300s
 
   frontend:
+    restart: unless-stopped
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -127,6 +134,7 @@ services:
       backend: {condition: service_started}
 
   landing:
+    restart: unless-stopped
     build:
       context: ./landing
       dockerfile: Dockerfile
