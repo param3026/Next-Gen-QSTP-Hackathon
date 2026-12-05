@@ -1,1 +1,0 @@
-import{n as e}from"./client-yNB_uB1m.js";import{r as t}from"./trucks-DGpxt8KY.js";function n(){return e({queryKey:[`trucks`],queryFn:t,refetchInterval:1e4})}export{n as t};

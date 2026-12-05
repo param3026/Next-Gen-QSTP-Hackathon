@@ -1,0 +1,1 @@
+import{n as e}from"./client-Ps1JUz_8.js";import{a as t}from"./useAnalytics-C0s6_ylY.js";function n(){return e({queryKey:[`inventory`],queryFn:t})}export{n as t};

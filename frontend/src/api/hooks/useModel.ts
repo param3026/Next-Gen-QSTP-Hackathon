@@ -5,8 +5,8 @@ import { fetchDeterioration, fetchExplain, fetchSpoilagePrediction, fetchSystem1
 // polls fast while a UI-started simulation runs. The fleet simulator streams
 // readings continuously even without one, so it never stops polling — it only
 // slows down; otherwise the charts froze until a page refresh.
-export const POLL_MS = 2000
-export const IDLE_POLL_MS = 5000
+export const POLL_MS = 8000
+export const IDLE_POLL_MS = 30_000
 
 export function useThermalExposure(truckId: string, running: boolean) {
   return useQuery({

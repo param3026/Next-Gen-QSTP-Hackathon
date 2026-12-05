@@ -5,6 +5,6 @@ export function useTrucks() {
   return useQuery({
     queryKey: ['trucks'],
     queryFn: getTrucks,
-    refetchInterval: 10_000,
+    refetchInterval: 30_000,
   })
 }

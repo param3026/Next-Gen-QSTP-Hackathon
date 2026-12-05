@@ -1,1 +1,0 @@
-import{n as e}from"./client-yNB_uB1m.js";import{a as t}from"./useAnalytics-DnGE21PP.js";function n(){return e({queryKey:[`inventory`],queryFn:t})}export{n as t};

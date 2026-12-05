@@ -24,6 +24,7 @@ from .intelligence.worker import worker as intelligence_worker
 from .routers import actions, events, incidents, intelligence, internal, inventory, model, opendata, resilience, routes, simulation, stores, telemetry, trucks, warehouses
 from .routers.trucks import fleet_snapshot
 from .seed import seed
+from .ticker import ticker
 from .ws import manager
 
 logging.basicConfig(
@@ -56,9 +57,17 @@ async def lifespan(_app: FastAPI):
         pipeline.start()
     if settings.intelligence_enabled:
         intelligence_worker.start()
+    # If neither embedded_sim nor MQTT is feeding data, start the ticker so
+    # the demo stays alive on hosted environments (Render, Railway).
+    if simulator_task is None:
+        await asyncio.sleep(3)
+        if pipeline.client is None or not pipeline.client.is_connected():
+            log.info("MQTT offline — starting built-in telemetry ticker")
+            ticker.start()
     try:
         yield
     finally:
+        ticker.stop()
         if simulator_task is not None:
             pipeline.embedded_control = None
             stop.set()

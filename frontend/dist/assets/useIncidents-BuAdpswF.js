@@ -1,0 +1,1 @@
+import{n as e,t}from"./client-Ps1JUz_8.js";async function n(){let{data:e}=await t.get(`/api/incidents`);return e}function r(){return e({queryKey:[`incidents`],queryFn:n,refetchInterval:6e4})}export{r as t};

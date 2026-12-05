@@ -118,7 +118,7 @@ export default function MapScreen() {
   const { data: trucks } = useQuery<TruckPosition[]>({
     queryKey: ['allTruckPositions'],
     queryFn: fetchAllTruckPositions,
-    refetchInterval: 5_000,
+    refetchInterval: 20_000,
   })
 
   const { data: warehouses = [] } = useQuery({

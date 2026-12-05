@@ -21,7 +21,7 @@ export function useSimulationState(truckId: string) {
     queryKey: simulationKey(truckId),
     queryFn: () => fetchSimulationState(truckId),
     enabled: Boolean(truckId),
-    refetchInterval: 2000,
+    refetchInterval: 10_000,
   })
 }
 

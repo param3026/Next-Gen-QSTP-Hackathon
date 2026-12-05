@@ -5,7 +5,7 @@ export function useTruckDetail(id: string) {
   return useQuery({
     queryKey: ['truck', id],
     queryFn: () => getTruck(id),
-    refetchInterval: 5_000,
+    refetchInterval: 20_000,
     enabled: !!id,
   })
 }

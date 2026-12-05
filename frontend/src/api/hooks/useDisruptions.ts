@@ -209,8 +209,8 @@ export function useDisruptions() {
       }
     },
     placeholderData: MOCK_DISRUPTIONS_RESPONSE,
-    refetchInterval: 15_000,
-    staleTime: 10_000,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
   })
 }
 

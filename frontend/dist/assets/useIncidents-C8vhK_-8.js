@@ -1,1 +1,0 @@
-import{n as e,t}from"./client-yNB_uB1m.js";async function n(){let{data:e}=await t.get(`/api/incidents`);return e}function r(){return e({queryKey:[`incidents`],queryFn:n,refetchInterval:15e3})}export{r as t};

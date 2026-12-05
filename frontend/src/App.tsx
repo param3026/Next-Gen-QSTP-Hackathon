@@ -36,7 +36,7 @@ const StyleGuideScreen = lazy(() => import('./screens/styleguide/StyleGuideScree
 const isDev = import.meta.env.DEV
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 5_000, gcTime: 60_000 } },
+  defaultOptions: { queries: { staleTime: 20_000, gcTime: 300_000, refetchOnWindowFocus: false } },
 })
 
 function IntelligencePage({ title, children }: { title: string; children: ReactNode }) {

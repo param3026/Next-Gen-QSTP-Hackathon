@@ -5,6 +5,6 @@ export function useIncidents() {
   return useQuery({
     queryKey: ['incidents'],
     queryFn: getIncidents,
-    refetchInterval: 15_000,
+    refetchInterval: 60_000,
   })
 }

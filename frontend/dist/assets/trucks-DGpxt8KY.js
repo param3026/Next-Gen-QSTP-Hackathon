@@ -1,1 +1,0 @@
-import{t as e}from"./client-yNB_uB1m.js";async function t(){let{data:t}=await e.get(`/api/trucks`);return t.trucks}async function n(t){let{data:n}=await e.get(`/api/trucks/${t}`);return n}async function r(t,n,r){let{data:i}=await e.get(`/api/trucks/${t}/telemetry`,{params:{from:n,to:r}});return i}export{n,t as r,r as t};
