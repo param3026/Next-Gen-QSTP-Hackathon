@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { useEffect, useMemo, useRef } from 'react'
+import { MapContainer, Marker, Popup, TileLayer, Tooltip } from 'react-leaflet'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { animate } from 'animejs'
 import { useReduceMotion } from '../../hooks/useDashboardMotion'
 import type { TruckSummary } from '../../types'
@@ -138,19 +138,6 @@ function createLabelIcon(text: string, color: string) {
   })
 }
 
-/* ── MapUpdater: fit bounds once on first load ─────────────── */
-function MapUpdater({ trucks }: { trucks: TruckSummary[] }) {
-  const map = useMap()
-  useEffect(() => {
-    const located = trucks.filter((t) => t.latitude != null && t.longitude != null)
-    if (located.length > 0) {
-      const bounds = L.latLngBounds(located.map((t) => [t.latitude!, t.longitude!]))
-      map.fitBounds(bounds, { padding: [80, 80], maxZoom: 13 })
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  return null
-}
-
 /* ── Popup content helpers ─────────────────────────────────── */
 function LocationPopup({ name, type, color }: { name: string; type: string; color: string }) {
   return (
@@ -213,8 +200,15 @@ function VehicleMarker({ truck, onTruckClick }: { truck: TruckSummary; onTruckCl
 }
 
 export function LiveMap({ trucks, onTruckClick }: Props) {
+  const [viewport] = useState(() => {
+    const positions: L.LatLngTuple[] = trucks.flatMap(t =>
+      t.latitude != null && t.longitude != null ? [[t.latitude, t.longitude]] : [])
+    return positions.length
+      ? { bounds: L.latLngBounds(positions), boundsOptions: { padding: L.point(80, 80), maxZoom: 13 } }
+      : { center: MAP_CENTER, zoom: MAP_ZOOM }
+  })
   return (
-    <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} className="h-full w-full" zoomControl={false}>
+    <MapContainer {...viewport} className="h-full w-full" zoomControl={false}>
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
@@ -222,7 +216,6 @@ export function LiveMap({ trucks, onTruckClick }: Props) {
         keepBuffer={4}
         updateWhenZooming={false}
       />
-      <MapUpdater trucks={trucks} />
 
       {/* ── Ports ───────────────────────────────────────────── */}
       {PORTS.map((p) => (
