@@ -1,0 +1,1 @@
+import{t as e}from"./client-Ps1JUz_8.js";async function t(){let{data:t}=await e.get(`/api/trucks`);return t.trucks}async function n(t){let{data:n}=await e.get(`/api/trucks/${t}`);return n}async function r(t,n,r,i){let{data:a}=await e.get(`/api/trucks/${t}/telemetry`,{params:{from:n,to:r,...i?{limit:i}:{}}});return a}export{n,t as r,r as t};

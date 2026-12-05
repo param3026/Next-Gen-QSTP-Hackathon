@@ -9,6 +9,12 @@
    * Status colors are universal (green/amber/red) and not brand-derived.
    */
 
+  /* Status risk colors — light mode (high contrast on white) */
+  --color-risk-low: #059669;
+  --color-risk-medium: #D97706;
+  --color-risk-high: #EA580C;
+  --color-risk-critical: #DC2626;
+
   /* Light mode surfaces */
   --color-base: #F0FAFA;
   --color-surface: #FFFFFF;

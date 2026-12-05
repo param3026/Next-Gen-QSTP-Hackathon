@@ -18,10 +18,11 @@ export async function getTelemetry(
   id: string,
   from: string,
   to: string,
+  limit?: number,
 ): Promise<TelemetryPoint[]> {
   const { data } = await apiClient.get<TelemetryPoint[]>(
     `/api/trucks/${id}/telemetry`,
-    { params: { from, to } },
+    { params: { from, to, ...(limit ? { limit } : {}) } },
   )
   return data
 }

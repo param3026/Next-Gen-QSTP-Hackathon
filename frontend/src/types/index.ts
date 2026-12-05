@@ -108,6 +108,14 @@ export interface WsEvent {
   riskScore?: number
   riskLevel?: RiskLevel
   speedKmh?: number
+  // Incident fields (present on INCIDENT_CREATED / INCIDENT_UPDATED)
+  id?: string
+  batchId?: string
+  type?: string
+  severity?: string
+  message?: string
+  status?: string
+  createdAt?: string
 }
 
 export type SimulationScenario =

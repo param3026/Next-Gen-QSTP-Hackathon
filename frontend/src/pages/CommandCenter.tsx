@@ -11,7 +11,7 @@ import { LiveMap } from '../components/map/LiveMap'
 import { SimulationControls } from '../components/simulation/SimulationControls'
 import { useIncidents } from '../hooks/useIncidents'
 import { useTrucks } from '../hooks/useTrucks'
-import { useWebSocket } from '../hooks/useWebSocket'
+import { useWsStatus } from '../hooks/WebSocketProvider'
 import { useFoodLossAnalytics } from '../api/hooks/useAnalytics'
 import { TruckIcon, VesselIcon, ThermometerIcon } from '../components/icons'
 
@@ -161,7 +161,7 @@ export function CommandCenter() {
   const { data: trucks = [] } = useTrucks()
   const { data: incidents = [] } = useIncidents()
   const { data: foodLoss } = useFoodLossAnalytics()
-  const { connected, lastEventTime } = useWebSocket()
+  const { connected, lastEventTime } = useWsStatus()
 
   const atRisk       = new Set([...(foodLoss?.activeRiskIds ?? []), ...trucks.filter(t => t.riskLevel === 'HIGH' || t.riskLevel === 'CRITICAL').map(t => t.id)]).size
   const openCount    = incidents.filter(i => i.status === 'OPEN').length

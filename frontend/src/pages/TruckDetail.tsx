@@ -147,7 +147,7 @@ export function TruckDetail() {
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>SENSOR</span>
             </div>
             <div style={{ padding: '12px 14px' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 42, fontWeight: 700, lineHeight: 1, color: riskColor }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'clamp(28px, 8vw, 42px)', fontWeight: 700, lineHeight: 1, color: riskColor, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {truck.temperatureC != null ? `${truck.temperatureC.toFixed(2)}°C` : '—'}
               </div>
               {truck.temperatureC != null && truck.temperatureC > batch.safeMaxTempC && (
@@ -238,8 +238,8 @@ export function TruckDetail() {
           {[
             { label: 'Temperature (°C)',        chart: <TemperatureChart data={telemetry} safeMinTempC={batch.safeMinTempC} safeMaxTempC={batch.safeMaxTempC} fill /> },
             { label: 'Humidity (%)',             chart: <HumidityChart data={telemetry} fill /> },
-          ].map(({ label, chart }) => (
-            <div key={label} style={card}>
+          ].map(({ label, chart }, i) => (
+            <div key={label} style={{ ...card, animation: `slide-in-up 0.35s ease-out ${i * 80}ms both` }}>
               <div style={cardHead}><CardLabel>{label}</CardLabel></div>
               <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>{chart}</div>
             </div>
@@ -249,8 +249,8 @@ export function TruckDetail() {
             {[
               { label: 'GPS trajectory',          chart: <GpsTrajectoryChart data={telemetry} fill /> },
               { label: 'Thermal exposure (°C·h)', chart: <ThermalExposureChart data={telemetry} safeMaxTempC={batch.safeMaxTempC} fill /> },
-            ].map(({ label, chart }) => (
-              <div key={label} style={card}>
+            ].map(({ label, chart }, i) => (
+              <div key={label} style={{ ...card, animation: `slide-in-up 0.35s ease-out ${(i + 2) * 80}ms both` }}>
                 <div style={cardHead}><CardLabel>{label}</CardLabel></div>
                 <div style={{ flex: 1, minHeight: 0, padding: '4px 0' }}>{chart}</div>
               </div>

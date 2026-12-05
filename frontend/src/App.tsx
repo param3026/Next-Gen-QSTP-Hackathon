@@ -22,6 +22,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 import PageGrid from './components/layout/PageGrid'
 import { PageHeader } from './components/layout/PageHeader'
 import { Sidebar } from './components/layout/Sidebar'
+import { WebSocketProvider } from './hooks/WebSocketProvider'
 import './hooks/useTheme'
 const CommandCenter = lazy(() => import('./pages/CommandCenter').then(m => ({ default: m.CommandCenter })))
 const Disruptions = lazy(() => import('./pages/Disruptions').then(m => ({ default: m.Disruptions })))
@@ -85,6 +86,7 @@ function AppShell() {
   }
 
   return (
+    <WebSocketProvider>
     <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--color-base)', color: 'var(--color-text-primary)' }}>
       <Sidebar />
       <main style={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -100,6 +102,7 @@ function AppShell() {
         </Suspense>
       </main>
     </div>
+    </WebSocketProvider>
   )
 }
 

@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { startSimulation, stopSimulation, triggerScenario } from '../../api/simulation'
 import type { SimulationScenario, TruckSummary } from '../../types'
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function SimulationControls({ trucks }: Props) {
+  const queryClient = useQueryClient()
   const [pickedTruck, setSelectedTruck] = useState('')
   // Trucks arrive after the first render, so fall back to the first one.
   const selectedTruck = pickedTruck || trucks[0]?.id || ''
@@ -31,6 +33,8 @@ export function SimulationControls({ trucks }: Props) {
     try {
       await triggerScenario(selectedTruck, selectedScenario)
       setStatus(`Scenario triggered on ${selectedTruck}`)
+      queryClient.invalidateQueries({ queryKey: ['incidents'] })
+      queryClient.invalidateQueries({ queryKey: ['trucks'] })
     } catch {
       setStatus('Could not start the scenario')
     } finally {
@@ -43,6 +47,8 @@ export function SimulationControls({ trucks }: Props) {
     try {
       await startSimulation(selectedTruck, selectedScenario)
       setStatus(`${selectedScenario.replaceAll('_', ' ')} started on ${selectedTruck}`)
+      queryClient.invalidateQueries({ queryKey: ['incidents'] })
+      queryClient.invalidateQueries({ queryKey: ['trucks'] })
     } catch {
       setStatus('Backend offline')
     } finally {
